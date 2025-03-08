@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
-import 'vehicle_list_page.dart';
+import 'screens/vehicle/vehicle_list_page.dart';
 import 'package:flutter/widgets.dart';
-import './utils/dbhelper.dart';
+import 'database/DatabaseService.dart';
 
 void main() => runApp(VirtualGarage());
 
 class VirtualGarage extends StatelessWidget {
+  const VirtualGarage({super.key});
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    DbHelper helper = DbHelper();
+    DatabaseService helper = DatabaseService();
+    // TODO Remove me!!!
     helper.testDb();
     return MaterialApp(
       title: 'Virtual Garage',

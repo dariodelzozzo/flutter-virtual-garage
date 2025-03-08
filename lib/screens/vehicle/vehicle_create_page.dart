@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'models/vehicle.dart';
 
 class VehicleCreatePage extends StatelessWidget {
-  VehicleCreatePage({Key key}) : super(key: key);
+  const VehicleCreatePage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -11,10 +10,9 @@ class VehicleCreatePage extends StatelessWidget {
           title: const Text('New Vehicle'),
           leading: CloseButton(),
           actions: <Widget>[
-            FlatButton(
+            TextButton(
               onPressed: () {},
               child: Text("SAVE"),
-              textColor: Colors.white,
             ),
           ],
         ),
@@ -29,7 +27,7 @@ class VehicleCreatePage extends StatelessWidget {
                 ),
                 // The validator receives the text that the user has entered.
                 validator: (value) {
-                  if (value.isEmpty) {
+                  if (value!.isEmpty) {
                     return 'Please enter some text';
                   }
                   return null;
@@ -41,7 +39,7 @@ class VehicleCreatePage extends StatelessWidget {
                 ),
                 // The validator receives the text that the user has entered.
                 validator: (value) {
-                  if (value.isEmpty) {
+                  if (value!.isEmpty) {
                     return 'Please enter some text';
                   }
                   return null;

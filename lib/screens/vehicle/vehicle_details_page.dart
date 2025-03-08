@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class VehicleDetailsPage extends StatelessWidget {
-  VehicleDetailsPage({Key key}) : super(key: key);
+  VehicleDetailsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
