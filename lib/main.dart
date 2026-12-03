@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'screens/vehicle/vehicle_list_page.dart';
-import 'package:flutter/widgets.dart';
 import 'database/DatabaseService.dart';
 
 void main() => runApp(VirtualGarage());

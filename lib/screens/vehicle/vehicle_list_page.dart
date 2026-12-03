@@ -2,16 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:virtual_garage/screens/vehicle/vehicle_create_page.dart';
 import 'package:virtual_garage/screens/vehicle/vehicle_details_page.dart';
 import '../../domain/models/vehicle.dart';
+import '../../domain/repository/vehicle_repository.dart';
 
-import 'dart:async';
-import 'package:path/path.dart';
-import 'package:sqflite/sqflite.dart';
 
 class VehicleListPage extends StatelessWidget {
   const VehicleListPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    VehicleRepository vehicleRepo = VehicleRepository();
     final List<Vehicle> vehicles = <Vehicle>[];
 
     for (var i = 0; i <= 15; i++) {

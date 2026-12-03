@@ -1,0 +1,20 @@
+{
+  "buildFiles": [
+    "/Users/dariodelzozzo/Developer/flutter/packages/flutter_tools/gradle/src/main/groovy/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/Users/dariodelzozzo/Library/Android/sdk/cmake/3.22.1/bin/ninja",
+      "-C",
+      "/Users/dariodelzozzo/Developer/FlutterProjects/flutter-virtual-garage/android/app/.cxx/Debug/0336m6k3/arm64-v8a",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/Users/dariodelzozzo/Library/Android/sdk/cmake/3.22.1/bin/ninja",
+    "-C",
+    "/Users/dariodelzozzo/Developer/FlutterProjects/flutter-virtual-garage/android/app/.cxx/Debug/0336m6k3/arm64-v8a",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {}
+}

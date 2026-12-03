@@ -44,7 +44,7 @@ class Vehicle extends Model {
     ...super.fields,
     "name": "TEXT NOT NULL",
     "licensePlate": "TEXT NOT NULL",
-    "photoUri": "TEXT NOT NULL",
+    "photoUri": "TEXT",
   };
 
   @override
