@@ -1,3 +1,0 @@
-class DocumentType {
-  String name;
-}

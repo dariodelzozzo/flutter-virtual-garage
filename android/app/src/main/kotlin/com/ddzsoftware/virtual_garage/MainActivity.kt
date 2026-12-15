@@ -1,12 +1,7 @@
 package com.ddzsoftware.virtual_garage
 
-import androidx.annotation.NonNull;
 import io.flutter.embedding.android.FlutterActivity
-import io.flutter.embedding.engine.FlutterEngine
-import io.flutter.plugins.GeneratedPluginRegistrant
 
-class MainActivity: FlutterActivity() {
-    override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
-        GeneratedPluginRegistrant.registerWith(flutterEngine);
-    }
-}
+// Plugins are registered automatically by Flutter (v2 embedding):
+// no need to call GeneratedPluginRegistrant manually.
+class MainActivity : FlutterActivity()

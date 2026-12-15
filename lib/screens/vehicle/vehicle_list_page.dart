@@ -1,21 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:virtual_garage/vehicle_create_page.dart';
-import 'package:virtual_garage/vehicle_details_page.dart';
-import 'models/vehicle.dart';
+import 'package:virtual_garage/screens/vehicle/vehicle_create_page.dart';
+import 'package:virtual_garage/screens/vehicle/vehicle_details_page.dart';
+import '../../domain/models/vehicle.dart';
+import '../../domain/repository/vehicle_repository.dart';
 
-import 'dart:async';
-import 'package:path/path.dart';
-import 'package:sqflite/sqflite.dart';
 
 class VehicleListPage extends StatelessWidget {
-  VehicleListPage({Key key}) : super(key: key);
+  const VehicleListPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    VehicleRepository vehicleRepo = VehicleRepository();
     final List<Vehicle> vehicles = <Vehicle>[];
 
     for (var i = 0; i <= 15; i++) {
-      Vehicle vehicle = new Vehicle(i, 'name $i', 'Targa $i');
+      Vehicle vehicle = new Vehicle(id: i, name: 'name $i', licensePlate: 'Targa $i');
       vehicle.photoUri = 'example.com';
       vehicles.add(vehicle);
     }

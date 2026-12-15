@@ -1,3 +1,0 @@
-class VehicleType {
-  String name;
-}
