@@ -3,8 +3,6 @@ import 'package:path/path.dart';
 
 import 'package:virtual_garage/domain/models/vehicle.dart';
 import 'package:virtual_garage/domain/models/document.dart';
-import 'package:virtual_garage/domain/repository/document_repository.dart';
-import 'package:virtual_garage/domain/repository/vehicle_repository.dart';
 
 class DatabaseService {
   static const databaseName = 'virtual_garage.db';
@@ -32,38 +30,6 @@ class DatabaseService {
         await _createTables(db);
       },
     );
-  }
-
-  // TODO Test remove me!!
-  Future testDb() async {
-    final db = await database;
-
-    Vehicle newVehicle = Vehicle(
-      name: "Toyota Corolla",
-      licensePlate: "AB123CD",
-    );
-    VehicleRepository vehicleRepo = VehicleRepository();
-    // Inseriamo il veicolo nel database
-    int vehicleId = await vehicleRepo.insertVehicle(newVehicle);
-
-    Document newDocument = Document(
-      vehicleId: vehicleId,
-      name: "Assicurazione RC Auto",
-      dueDate: "2025-03-10", // Data di scadenza del documento
-      createUser: 1,  // ID dell'utente che ha creato il documento
-      writeUser: 1,
-    );
-    DocumentRepository documentRepository = DocumentRepository();
-    int documentId = await documentRepository.insertDocument(newDocument);
-
-    List<Vehicle> vehicles = await vehicleRepo.getAllVehicles();
-    List<Document> documents = await documentRepository.getAllDocuments();
-    for (var vehicle in vehicles) {
-      print(vehicle.toMap().toString());
-    }
-    for (var document in documents) {
-      print(document.toMap().toString());
-    }
   }
 
   // Create all tables from models

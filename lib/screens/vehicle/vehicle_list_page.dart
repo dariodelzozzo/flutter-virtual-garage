@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:virtual_garage/screens/vehicle/vehicle_create_page.dart';
 import 'package:virtual_garage/screens/vehicle/vehicle_details_page.dart';
 import '../../domain/models/vehicle.dart';
-import '../../domain/repository/vehicle_repository.dart';
 
 
 class VehicleListPage extends StatelessWidget {
@@ -10,7 +9,7 @@ class VehicleListPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    VehicleRepository vehicleRepo = VehicleRepository();
+    // TODO (Fase 2) Leggere i veicoli dal DB tramite VehicleRepository
     final List<Vehicle> vehicles = <Vehicle>[];
 
     for (var i = 0; i <= 15; i++) {
