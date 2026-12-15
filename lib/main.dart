@@ -12,8 +12,8 @@ class VirtualGarage extends StatelessWidget {
     return MaterialApp(
       title: 'Virtual Garage',
       theme: ThemeData(
-        // Material 3 genera tutta la palette (primario, secondario, sfondi...)
-        // partendo da un solo colore "seme".
+        // Material 3 generates the whole palette (primary, secondary, surfaces...)
+        // from a single "seed" color.
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.orange),
       ),
       home: const VehicleListPage(),

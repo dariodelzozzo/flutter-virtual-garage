@@ -1,52 +1,32 @@
 import 'package:virtual_garage/domain/models/abstracts/abstract_model.dart';
 
-class VehicleType extends Model{
+class VehicleType extends Model {
+  static const tableName = 'vehicle_types';
+
+  /// Stable identifier of a default type, used to translate its name.
+  /// Null for the types created by the user.
+  String? code;
   String name;
 
-  VehicleType(
-    {
-      int? id,
-      required this.name,
-      DateTime? createDate,
-      DateTime? writeDate,
-      int? createUser,
-      int? writeUser,
-    }
-  ) {
-    this.id = id;
-    this.createDate = createDate ?? DateTime.now();
-    this.writeDate = writeDate;
-    this.createUser = createUser;
-    this.writeUser = writeUser;
-  }
+  VehicleType({
+    super.id,
+    this.code,
+    required this.name,
+    super.createDate,
+    super.writeDate,
+  });
 
-  @override
-  String get tableName => 'vehicle_types';
-
-  @override
-  Map<String, String> get fields => {
-    ...super.fields,
-    "name": "TEXT NOT NULL",
-  };
+  VehicleType.fromMap(Map<String, dynamic> map)
+      : code = map['code'],
+        name = map['name'],
+        super.fromMap(map);
 
   @override
   Map<String, dynamic> toMap() {
     return {
       ...super.toMap(),
-      "name": name,
+      'code': code,
+      'name': name,
     };
   }
-
-  @override
-  VehicleType fromMap(Map<String, dynamic> map) {
-    return VehicleType(
-      id: map["id"],
-      name: map["name"],
-      createDate: map["createDate"] != null ? DateTime.parse(map["createDate"]) : null,
-      writeDate: map["writeDate"] != null ? DateTime.parse(map["writeDate"]) : null,
-      createUser: map["createUser"],
-      writeUser: map["writeUser"],
-    );
-  }
-
 }

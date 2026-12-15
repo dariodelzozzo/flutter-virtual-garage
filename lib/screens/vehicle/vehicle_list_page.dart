@@ -9,12 +9,11 @@ class VehicleListPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // TODO (Fase 2) Leggere i veicoli dal DB tramite VehicleRepository
+    // TODO (Phase 2) Read the vehicles from the DB through VehicleRepository
     final List<Vehicle> vehicles = <Vehicle>[];
 
     for (var i = 0; i <= 15; i++) {
       Vehicle vehicle = new Vehicle(id: i, name: 'name $i', licensePlate: 'Targa $i');
-      vehicle.photoUri = 'example.com';
       vehicles.add(vehicle);
     }
 
