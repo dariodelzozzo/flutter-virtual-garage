@@ -1,0 +1,32 @@
+{
+  "@@locale": "en",
+  "appTitle": "Virtual Garage",
+  "save": "Save",
+  "fieldRequired": "Required field",
+  "clearDate": "Clear date",
+
+  "vehiclesTitle": "Your Vehicles",
+  "vehiclesEmpty": "No vehicles yet.\nTap + to add the first one.",
+  "vehiclesLoadError": "Could not load the vehicles.",
+  "vehicleAdd": "Add vehicle",
+
+  "vehicleNewTitle": "New Vehicle",
+  "vehicleName": "Name *",
+  "vehicleNameHint": "For example: Family car",
+  "vehicleLicensePlate": "License plate",
+  "vehicleType": "Type",
+  "vehicleBrand": "Brand",
+  "vehicleModel": "Model",
+  "vehicleRegistrationDate": "Registration date",
+  "vehicleNotes": "Notes",
+  "vehicleSaveError": "Could not save the vehicle.",
+
+  "vehicleTypeCar": "Car",
+  "vehicleTypeMotorcycle": "Motorcycle",
+  "vehicleTypeVan": "Van",
+  "vehicleTypeCamper": "Motorhome",
+  "vehicleTypeBicycle": "Bicycle",
+  "vehicleTypeKickScooter": "Kick scooter",
+  "vehicleTypeBoat": "Boat",
+  "vehicleTypeOther": "Other"
+}

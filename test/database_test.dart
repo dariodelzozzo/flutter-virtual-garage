@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:virtual_garage/database/database_service.dart';
@@ -10,6 +11,8 @@ import 'package:virtual_garage/domain/repository/document_repository.dart';
 import 'package:virtual_garage/domain/repository/document_type_repository.dart';
 import 'package:virtual_garage/domain/repository/vehicle_repository.dart';
 import 'package:virtual_garage/domain/repository/vehicle_type_repository.dart';
+import 'package:virtual_garage/l10n/app_localizations.dart';
+import 'package:virtual_garage/screens/vehicle/vehicle_type_label.dart';
 
 void main() {
   final vehicles = VehicleRepository();
@@ -53,9 +56,27 @@ void main() {
     final documentCodes =
         (await documentTypes.getAllDocumentTypes()).map((t) => t.code);
 
-    expect(vehicleCodes, ['car', 'motorcycle', 'van', 'other']);
+    expect(vehicleCodes, [
+      'car',
+      'motorcycle',
+      'van',
+      'camper',
+      'bicycle',
+      'kick_scooter',
+      'boat',
+      'other',
+    ]);
     expect(documentCodes,
         ['insurance', 'road_tax', 'inspection', 'registration', 'other']);
+  });
+
+  test('every default vehicle type is translated', () async {
+    final english = lookupAppLocalizations(const Locale('en'));
+
+    // Without a translation the label would be the Italian name from the DB.
+    for (final type in await vehicleTypes.getAllVehicleTypes()) {
+      expect(vehicleTypeLabel(english, type), isNot(type.name));
+    }
   });
 
   test('a document is read back as it was saved', () async {
@@ -98,6 +119,12 @@ void main() {
     expect(vehicle.registrationDate, DateTime(2015, 3, 8));
     expect(vehicle.notes, 'Garage 2');
     expect(vehicle.archivedAt, archivedAt);
+  });
+
+  test('a vehicle can have no license plate', () async {
+    final id = await vehicles.insertVehicle(Vehicle(name: 'Bicicletta'));
+
+    expect((await vehicles.getVehicleById(id))!.licensePlate, isNull);
   });
 
   test('updating a vehicle sets writeDate', () async {
@@ -148,6 +175,6 @@ void main() {
     await vehicleTypes.insertVehicleType(VehicleType(name: 'Camper'));
     await vehicleTypes.insertVehicleType(VehicleType(name: 'Trattore'));
 
-    expect(await vehicleTypes.getAllVehicleTypes(), hasLength(6));
+    expect(await vehicleTypes.getAllVehicleTypes(), hasLength(10));
   });
 }

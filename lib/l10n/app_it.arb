@@ -1,0 +1,32 @@
+{
+  "@@locale": "it",
+  "appTitle": "Garage Virtuale",
+  "save": "Salva",
+  "fieldRequired": "Campo obbligatorio",
+  "clearDate": "Cancella data",
+
+  "vehiclesTitle": "I tuoi veicoli",
+  "vehiclesEmpty": "Non ci sono ancora veicoli.\nTocca + per aggiungere il primo.",
+  "vehiclesLoadError": "Impossibile caricare i veicoli.",
+  "vehicleAdd": "Aggiungi veicolo",
+
+  "vehicleNewTitle": "Nuovo veicolo",
+  "vehicleName": "Nome *",
+  "vehicleNameHint": "Per esempio: Auto di famiglia",
+  "vehicleLicensePlate": "Targa",
+  "vehicleType": "Tipo",
+  "vehicleBrand": "Marca",
+  "vehicleModel": "Modello",
+  "vehicleRegistrationDate": "Data di immatricolazione",
+  "vehicleNotes": "Note",
+  "vehicleSaveError": "Impossibile salvare il veicolo.",
+
+  "vehicleTypeCar": "Auto",
+  "vehicleTypeMotorcycle": "Moto",
+  "vehicleTypeVan": "Furgone",
+  "vehicleTypeCamper": "Camper",
+  "vehicleTypeBicycle": "Bicicletta",
+  "vehicleTypeKickScooter": "Monopattino",
+  "vehicleTypeBoat": "Barca",
+  "vehicleTypeOther": "Altro"
+}

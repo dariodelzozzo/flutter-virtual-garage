@@ -5,7 +5,9 @@ class Vehicle extends Model {
 
   int? vehicleTypeId;
   String name;
-  String licensePlate;
+
+  /// Null for the vehicles without a plate, such as bicycles and boats.
+  String? licensePlate;
   String? brand;
   String? model;
   DateTime? registrationDate;
@@ -18,7 +20,7 @@ class Vehicle extends Model {
     super.id,
     this.vehicleTypeId,
     required this.name,
-    required this.licensePlate,
+    this.licensePlate,
     this.brand,
     this.model,
     this.registrationDate,

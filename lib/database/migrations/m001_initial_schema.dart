@@ -10,6 +10,10 @@ class M001InitialSchema extends Migration {
     'car': 'Auto',
     'motorcycle': 'Moto',
     'van': 'Furgone',
+    'camper': 'Camper',
+    'bicycle': 'Bicicletta',
+    'kick_scooter': 'Monopattino',
+    'boat': 'Barca',
     'other': 'Altro',
   };
   static const _documentTypes = {
@@ -50,7 +54,7 @@ class M001InitialSchema extends Migration {
         writeDate TEXT,
         vehicleTypeId INTEGER REFERENCES vehicle_types (id) ON DELETE SET NULL,
         name TEXT NOT NULL,
-        licensePlate TEXT NOT NULL,
+        licensePlate TEXT,
         brand TEXT,
         model TEXT,
         registrationDate TEXT,
