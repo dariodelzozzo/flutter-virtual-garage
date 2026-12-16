@@ -111,6 +111,12 @@ abstract class AppLocalizations {
   /// **'Save'**
   String get save;
 
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
   /// No description provided for @fieldRequired.
   ///
   /// In en, this message translates to:
@@ -147,11 +153,23 @@ abstract class AppLocalizations {
   /// **'Add vehicle'**
   String get vehicleAdd;
 
+  /// No description provided for @vehicleLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the vehicle.'**
+  String get vehicleLoadError;
+
   /// No description provided for @vehicleNewTitle.
   ///
   /// In en, this message translates to:
   /// **'New Vehicle'**
   String get vehicleNewTitle;
+
+  /// No description provided for @vehicleEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Vehicle'**
+  String get vehicleEditTitle;
 
   /// No description provided for @vehicleName.
   ///

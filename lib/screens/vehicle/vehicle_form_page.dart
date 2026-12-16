@@ -6,15 +6,19 @@ import 'package:virtual_garage/domain/repository/vehicle_type_repository.dart';
 import 'package:virtual_garage/l10n/app_localizations.dart';
 import 'package:virtual_garage/screens/vehicle/vehicle_type_label.dart';
 
-/// Form to add a vehicle. Closes with `true` when the vehicle is saved.
-class VehicleCreatePage extends StatefulWidget {
-  const VehicleCreatePage({super.key});
+/// Form to add a vehicle, or to edit the given one.
+/// Closes with `true` when the vehicle is saved.
+class VehicleFormPage extends StatefulWidget {
+  const VehicleFormPage({super.key, this.vehicle});
+
+  /// The vehicle to edit, or null to add a new one.
+  final Vehicle? vehicle;
 
   @override
-  State<VehicleCreatePage> createState() => _VehicleCreatePageState();
+  State<VehicleFormPage> createState() => _VehicleFormPageState();
 }
 
-class _VehicleCreatePageState extends State<VehicleCreatePage> {
+class _VehicleFormPageState extends State<VehicleFormPage> {
   // Gives access to the Form from outside, to validate all its fields at once.
   final _formKey = GlobalKey<FormState>();
 
@@ -35,6 +39,26 @@ class _VehicleCreatePageState extends State<VehicleCreatePage> {
   void initState() {
     super.initState();
     _vehicleTypes = VehicleTypeRepository().getAllVehicleTypes();
+
+    // When editing, start from the current data.
+    final vehicle = widget.vehicle;
+    if (vehicle != null) {
+      _nameController.text = vehicle.name;
+      _licensePlateController.text = vehicle.licensePlate ?? '';
+      _brandController.text = vehicle.brand ?? '';
+      _modelController.text = vehicle.model ?? '';
+      _notesController.text = vehicle.notes ?? '';
+      _vehicleTypeId = vehicle.vehicleTypeId;
+      _registrationDate = vehicle.registrationDate;
+    }
+  }
+
+  // The date format depends on the language, which comes from the context: it
+  // is not available yet in initState(), but it is here.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _showRegistrationDate();
   }
 
   // Controllers must be released when the page is closed.
@@ -47,6 +71,13 @@ class _VehicleCreatePageState extends State<VehicleCreatePage> {
     _registrationDateController.dispose();
     _notesController.dispose();
     super.dispose();
+  }
+
+  void _showRegistrationDate() {
+    final date = _registrationDate;
+    _registrationDateController.text = date == null
+        ? ''
+        : MaterialLocalizations.of(context).formatCompactDate(date);
   }
 
   Future<void> _pickRegistrationDate() async {
@@ -62,15 +93,14 @@ class _VehicleCreatePageState extends State<VehicleCreatePage> {
 
     setState(() {
       _registrationDate = date;
-      _registrationDateController.text =
-          MaterialLocalizations.of(context).formatCompactDate(date);
+      _showRegistrationDate();
     });
   }
 
   void _clearRegistrationDate() {
     setState(() {
       _registrationDate = null;
-      _registrationDateController.clear();
+      _showRegistrationDate();
     });
   }
 
@@ -80,7 +110,12 @@ class _VehicleCreatePageState extends State<VehicleCreatePage> {
     // Disables the button, so a double tap cannot save the vehicle twice.
     setState(() => _saving = true);
 
+    final oldVehicle = widget.vehicle;
     final vehicle = Vehicle(
+      // Not in the form: keep the values of the vehicle we are editing.
+      id: oldVehicle?.id,
+      createDate: oldVehicle?.createDate,
+      archivedAt: oldVehicle?.archivedAt,
       vehicleTypeId: _vehicleTypeId,
       name: _nameController.text.trim(),
       licensePlate: _textOrNull(_licensePlateController)?.toUpperCase(),
@@ -91,7 +126,11 @@ class _VehicleCreatePageState extends State<VehicleCreatePage> {
     );
 
     try {
-      await VehicleRepository().insertVehicle(vehicle);
+      if (oldVehicle == null) {
+        await VehicleRepository().insertVehicle(vehicle);
+      } else {
+        await VehicleRepository().updateVehicle(vehicle);
+      }
       if (!mounted) return;
       Navigator.pop(context, true);
     } on Exception {
@@ -124,7 +163,9 @@ class _VehicleCreatePageState extends State<VehicleCreatePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.vehicleNewTitle),
+        title: Text(
+          widget.vehicle == null ? l10n.vehicleNewTitle : l10n.vehicleEditTitle,
+        ),
         leading: const CloseButton(),
         actions: [
           TextButton(
@@ -169,6 +210,7 @@ class _VehicleCreatePageState extends State<VehicleCreatePage> {
                   // shows the field as disabled.
                   final types = snapshot.data ?? [];
                   return DropdownButtonFormField<int>(
+                    initialValue: _vehicleTypeId,
                     decoration: InputDecoration(labelText: l10n.vehicleType),
                     items: [
                       for (final type in types)

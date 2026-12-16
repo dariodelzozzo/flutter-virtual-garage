@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:virtual_garage/domain/models/vehicle.dart';
 import 'package:virtual_garage/domain/repository/vehicle_repository.dart';
 import 'package:virtual_garage/l10n/app_localizations.dart';
-import 'package:virtual_garage/screens/vehicle/vehicle_create_page.dart';
+import 'package:virtual_garage/screens/vehicle/vehicle_form_page.dart';
 import 'package:virtual_garage/screens/vehicle/vehicle_details_page.dart';
 
 class VehicleListPage extends StatefulWidget {
@@ -25,14 +25,28 @@ class _VehicleListPageState extends State<VehicleListPage> {
     _vehicles = _vehicleRepository.getAllVehicles();
   }
 
-  Future<void> _openCreatePage() async {
+  Future<void> _openFormPage() async {
     // push() completes when the page is closed, with the value given to pop().
     final saved = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (context) => const VehicleCreatePage()),
+      MaterialPageRoute(builder: (context) => const VehicleFormPage()),
     );
-    if (saved != true || !mounted) return;
+    if (saved == true) _reload();
+  }
 
+  Future<void> _openDetailsPage(Vehicle vehicle) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => VehicleDetailsPage(vehicleId: vehicle.id!),
+      ),
+    );
+    // The vehicle may have been edited from there.
+    _reload();
+  }
+
+  void _reload() {
+    if (!mounted) return;
     setState(() {
       _vehicles = _vehicleRepository.getAllVehicles();
     });
@@ -66,7 +80,7 @@ class _VehicleListPageState extends State<VehicleListPage> {
         },
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _openCreatePage,
+        onPressed: _openFormPage,
         tooltip: l10n.vehicleAdd,
         child: const Icon(Icons.add),
       ),
@@ -96,13 +110,7 @@ class _VehicleListPageState extends State<VehicleListPage> {
       // Keeps the touch effect inside the rounded corners
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () {
-          // TODO (Phase 2, step 2) Show the data of this vehicle
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => VehicleDetailsPage()),
-          );
-        },
+        onTap: () => _openDetailsPage(vehicle),
         child: Padding(
           padding: const EdgeInsets.all(8),
           child: Row(

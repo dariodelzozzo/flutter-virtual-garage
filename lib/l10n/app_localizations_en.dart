@@ -17,6 +17,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get save => 'Save';
 
   @override
+  String get edit => 'Edit';
+
+  @override
   String get fieldRequired => 'Required field';
 
   @override
@@ -35,7 +38,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vehicleAdd => 'Add vehicle';
 
   @override
+  String get vehicleLoadError => 'Could not load the vehicle.';
+
+  @override
   String get vehicleNewTitle => 'New Vehicle';
+
+  @override
+  String get vehicleEditTitle => 'Edit Vehicle';
 
   @override
   String get vehicleName => 'Name *';

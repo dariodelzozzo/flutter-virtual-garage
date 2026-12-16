@@ -2,6 +2,7 @@
   "@@locale": "it",
   "appTitle": "Garage Virtuale",
   "save": "Salva",
+  "edit": "Modifica",
   "fieldRequired": "Campo obbligatorio",
   "clearDate": "Cancella data",
 
@@ -9,8 +10,10 @@
   "vehiclesEmpty": "Non ci sono ancora veicoli.\nTocca + per aggiungere il primo.",
   "vehiclesLoadError": "Impossibile caricare i veicoli.",
   "vehicleAdd": "Aggiungi veicolo",
+  "vehicleLoadError": "Impossibile caricare il veicolo.",
 
   "vehicleNewTitle": "Nuovo veicolo",
+  "vehicleEditTitle": "Modifica veicolo",
   "vehicleName": "Nome *",
   "vehicleNameHint": "Per esempio: Auto di famiglia",
   "vehicleLicensePlate": "Targa",

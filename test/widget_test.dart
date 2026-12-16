@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:virtual_garage/database/database_service.dart';
+import 'package:virtual_garage/domain/models/vehicle.dart';
 import 'package:virtual_garage/domain/repository/vehicle_repository.dart';
 import 'package:virtual_garage/main.dart';
 
@@ -118,5 +119,62 @@ void main() {
     expect(vehicle.model, isNull);
     expect(vehicle.vehicleTypeId, 2);
     expect(vehicle.registrationDate, DateTime(now.year, now.month, now.day));
+  });
+
+  testWidgets('a vehicle can be opened and edited', (tester) async {
+    final createDate = DateTime(2026, 1, 2, 3, 4);
+    final archivedAt = DateTime(2026, 5, 6, 7, 8);
+    await tester.runAsync(() => VehicleRepository().insertVehicle(Vehicle(
+          vehicleTypeId: 2,
+          name: 'Vespa',
+          licensePlate: 'AB12345',
+          brand: 'Piaggio',
+          registrationDate: DateTime(2015, 3, 8),
+          notes: 'Blue',
+          createDate: createDate,
+          archivedAt: archivedAt,
+        )));
+    await tester.pumpWidget(const VirtualGarage());
+
+    // The details show the data of the vehicle.
+    await waitFor(tester, find.text('Vespa'));
+    await tester.tap(find.text('Vespa'));
+    await waitFor(tester, find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Motorcycle'), findsOneWidget);
+    expect(find.text('AB12345'), findsOneWidget);
+    expect(find.text('3/8/2015'), findsOneWidget);
+
+    // The form starts from the current data.
+    await tester.tap(find.byTooltip('Edit'));
+    await waitFor(tester, find.text('Edit Vehicle'));
+    await tester.pumpAndSettle();
+    await waitFor(tester, find.text('Motorcycle'));
+    expect(find.text('3/8/2015'), findsOneWidget);
+    await tester.enterText(field('Name *'), 'Vespa 125');
+    await tester.enterText(field('Notes'), '');
+    await tester.tap(find.text('Save'));
+
+    // Both the details and the list show the new name.
+    await waitFor(tester, find.byTooltip('Edit'));
+    await tester.pumpAndSettle();
+    await waitFor(tester, find.text('Vespa 125'));
+    expect(find.text('Blue'), findsNothing);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your Vehicles'), findsOneWidget);
+    await waitFor(tester, find.text('Vespa 125'));
+
+    final vehicle = (await tester
+            .runAsync(() => VehicleRepository().getAllVehicles()))!
+        .single;
+    expect(vehicle.name, 'Vespa 125');
+    expect(vehicle.notes, isNull);
+    expect(vehicle.vehicleTypeId, 2);
+    expect(vehicle.licensePlate, 'AB12345');
+    expect(vehicle.registrationDate, DateTime(2015, 3, 8));
+    expect(vehicle.writeDate, isNotNull);
+    expect(vehicle.createDate, createDate);
+    expect(vehicle.archivedAt, archivedAt);
   });
 }

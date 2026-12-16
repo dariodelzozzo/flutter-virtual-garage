@@ -2,6 +2,7 @@
   "@@locale": "en",
   "appTitle": "Virtual Garage",
   "save": "Save",
+  "edit": "Edit",
   "fieldRequired": "Required field",
   "clearDate": "Clear date",
 
@@ -9,8 +10,10 @@
   "vehiclesEmpty": "No vehicles yet.\nTap + to add the first one.",
   "vehiclesLoadError": "Could not load the vehicles.",
   "vehicleAdd": "Add vehicle",
+  "vehicleLoadError": "Could not load the vehicle.",
 
   "vehicleNewTitle": "New Vehicle",
+  "vehicleEditTitle": "Edit Vehicle",
   "vehicleName": "Name *",
   "vehicleNameHint": "For example: Family car",
   "vehicleLicensePlate": "License plate",
