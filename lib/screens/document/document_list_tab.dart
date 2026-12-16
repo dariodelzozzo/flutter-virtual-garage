@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:virtual_garage/domain/due_status.dart';
 import 'package:virtual_garage/domain/models/document.dart';
 import 'package:virtual_garage/domain/models/document_type.dart';
 import 'package:virtual_garage/domain/repository/document_repository.dart';
 import 'package:virtual_garage/domain/repository/document_type_repository.dart';
 import 'package:virtual_garage/l10n/app_localizations.dart';
+import 'package:virtual_garage/screens/document/document_details_page.dart';
 import 'package:virtual_garage/screens/document/document_form_page.dart';
 import 'package:virtual_garage/screens/document/document_type_label.dart';
+import 'package:virtual_garage/widgets/due_status_helpers.dart';
 
 /// The documents of a vehicle, shown inside its details page.
 class DocumentListTab extends StatefulWidget {
@@ -29,7 +30,8 @@ class _DocumentListTabState extends State<DocumentListTab> {
   }
 
   Future<(List<Document>, Map<int, DocumentType>)> _loadData() async {
-    final documents = await DocumentRepository().getActiveDocuments(widget.vehicleId);
+    final documents =
+        await DocumentRepository().getActiveDocuments(widget.vehicleId);
     final types = await DocumentTypeRepository().getAllDocumentTypes();
     return (documents, {for (final type in types) type.id!: type});
   }
@@ -41,8 +43,22 @@ class _DocumentListTabState extends State<DocumentListTab> {
         builder: (context) => DocumentFormPage(vehicleId: widget.vehicleId),
       ),
     );
-    if (saved != true || !mounted) return;
+    if (saved == true) _reload();
+  }
 
+  Future<void> _openDetailsPage(Document document) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => DocumentDetailsPage(documentId: document.id!),
+      ),
+    );
+    // The document may have been edited or deleted from there.
+    _reload();
+  }
+
+  void _reload() {
+    if (!mounted) return;
     setState(() {
       _data = _loadData();
     });
@@ -103,18 +119,13 @@ class _DocumentListTabState extends State<DocumentListTab> {
   Widget _documentCard(Document document, DocumentType? type) {
     final l10n = AppLocalizations.of(context);
     final typeLabel = type == null ? null : documentTypeLabel(l10n, type);
-    final status = dueStatusOf(document.dueDate);
-
-    // The text always tells the status too: color alone is not enough for
-    // those who cannot tell the colors apart.
-    final (icon, color) = switch (status) {
-      DueStatus.expired => (Icons.error, Theme.of(context).colorScheme.error),
-      DueStatus.expiringSoon => (Icons.warning_amber, Colors.orange.shade900),
-      DueStatus.valid || DueStatus.none => (Icons.description_outlined, null),
-    };
+    final (icon, color) = dueStyle(context, document.dueDate);
 
     return Card(
+      // Keeps the touch effect inside the rounded corners
+      clipBehavior: Clip.antiAlias,
       child: ListTile(
+        onTap: () => _openDetailsPage(document),
         leading: Icon(icon, color: color),
         title: Text(document.name),
         subtitle: Column(
@@ -123,23 +134,13 @@ class _DocumentListTabState extends State<DocumentListTab> {
             // Often the name is the same as the type: do not repeat it
             if (typeLabel != null && typeLabel != document.name)
               Text(typeLabel),
-            Text(_dueText(document.dueDate, status),
-                style: TextStyle(color: color)),
+            Text(
+              dueText(context, document.dueDate),
+              style: TextStyle(color: color),
+            ),
           ],
         ),
       ),
     );
-  }
-
-  String _dueText(DateTime? dueDate, DueStatus status) {
-    final l10n = AppLocalizations.of(context);
-    if (dueDate == null) return l10n.dueNone;
-
-    final date = MaterialLocalizations.of(context).formatCompactDate(dueDate);
-    return switch (status) {
-      DueStatus.expired => l10n.dueExpired(date),
-      DueStatus.expiringSoon => l10n.dueSoon(daysUntil(dueDate), date),
-      DueStatus.valid || DueStatus.none => l10n.dueValid(date),
-    };
   }
 }

@@ -9,12 +9,15 @@ import 'package:virtual_garage/screens/document/document_type_label.dart';
 import 'package:virtual_garage/widgets/date_field.dart';
 import 'package:virtual_garage/widgets/form_helpers.dart';
 
-/// Form to add a document to a vehicle.
+/// Form to add a document to a vehicle, or to edit the given one.
 /// Closes with `true` when the document is saved.
 class DocumentFormPage extends StatefulWidget {
-  const DocumentFormPage({super.key, required this.vehicleId});
+  const DocumentFormPage({super.key, required this.vehicleId, this.document});
 
   final int vehicleId;
+
+  /// The document to edit, or null to add a new one.
+  final Document? document;
 
   @override
   State<DocumentFormPage> createState() => _DocumentFormPageState();
@@ -32,15 +35,42 @@ class _DocumentFormPageState extends State<DocumentFormPage> {
   int? _documentTypeId;
   DateTime? _dueDate;
   DateTime? _issueDate;
+  bool _amountFilledIn = false;
   bool _saving = false;
-
-  /// The last name filled in automatically from the type.
-  String _suggestedName = '';
 
   @override
   void initState() {
     super.initState();
     _documentTypes = DocumentTypeRepository().getAllDocumentTypes();
+
+    // When editing, start from the current data.
+    final document = widget.document;
+    if (document != null) {
+      _nameController.text = document.name;
+      _documentNumberController.text = document.documentNumber ?? '';
+      _notesController.text = document.notes ?? '';
+      _documentTypeId = document.documentTypeId;
+      _dueDate = document.dueDate;
+      _issueDate = document.issueDate;
+    }
+  }
+
+  // The decimal separator depends on the language, which comes from the
+  // context: it is not available yet in initState(), but it is here.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    // This method can run again, for example if the language changes: fill in
+    // the amount only once, or we would replace what the user is typing.
+    if (_amountFilledIn) return;
+    _amountFilledIn = true;
+
+    final amountCents = widget.document?.amountCents;
+    if (amountCents != null) {
+      final localeName = AppLocalizations.of(context).localeName;
+      _amountController.text = formatAmountCents(amountCents, localeName);
+    }
   }
 
   @override
@@ -52,16 +82,20 @@ class _DocumentFormPageState extends State<DocumentFormPage> {
     super.dispose();
   }
 
-  void _selectType(DocumentType type) {
-    _documentTypeId = type.id;
-
-    // Suggests the type as the name, without replacing what the user wrote.
-    final label = documentTypeLabel(AppLocalizations.of(context), type);
-    final name = _nameController.text;
-    if (name.trim().isEmpty || name == _suggestedName) {
-      _nameController.text = label;
-      _suggestedName = label;
+  void _selectType(List<DocumentType> types, int newTypeId) {
+    final l10n = AppLocalizations.of(context);
+    String? labelOf(int? typeId) {
+      final type = types.where((type) => type.id == typeId).firstOrNull;
+      return type == null ? null : documentTypeLabel(l10n, type);
     }
+
+    // Suggests the type as the name, without replacing what the user wrote:
+    // only an empty name or the one of the previous type is changed.
+    final name = _nameController.text.trim();
+    if (name.isEmpty || name == labelOf(_documentTypeId)) {
+      _nameController.text = labelOf(newTypeId) ?? '';
+    }
+    _documentTypeId = newTypeId;
   }
 
   Future<void> _save() async {
@@ -70,7 +104,12 @@ class _DocumentFormPageState extends State<DocumentFormPage> {
     // Disables the button, so a double tap cannot save the document twice.
     setState(() => _saving = true);
 
+    final oldDocument = widget.document;
     final document = Document(
+      // Not in the form: keep the values of the document we are editing.
+      id: oldDocument?.id,
+      createDate: oldDocument?.createDate,
+      archivedAt: oldDocument?.archivedAt,
       vehicleId: widget.vehicleId,
       documentTypeId: _documentTypeId!,
       name: _nameController.text.trim(),
@@ -82,15 +121,18 @@ class _DocumentFormPageState extends State<DocumentFormPage> {
     );
 
     try {
-      await DocumentRepository().insertDocument(document);
+      if (oldDocument == null) {
+        await DocumentRepository().insertDocument(document);
+      } else {
+        await DocumentRepository().updateDocument(document);
+      }
       if (!mounted) return;
       Navigator.pop(context, true);
     } on Exception {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text(AppLocalizations.of(context).documentSaveError)),
+        SnackBar(content: Text(AppLocalizations.of(context).documentSaveError)),
       );
     }
   }
@@ -111,7 +153,11 @@ class _DocumentFormPageState extends State<DocumentFormPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.documentNewTitle),
+        title: Text(
+          widget.document == null
+              ? l10n.documentNewTitle
+              : l10n.documentEditTitle,
+        ),
         leading: const CloseButton(),
         actions: [
           TextButton(
@@ -130,28 +176,30 @@ class _DocumentFormPageState extends State<DocumentFormPage> {
                 future: _documentTypes,
                 builder: (context, snapshot) {
                   final types = snapshot.data ?? [];
-                  return DropdownButtonFormField<DocumentType>(
+                  return DropdownButtonFormField<int>(
                     // Keeps long names inside the width of the field
                     isExpanded: true,
-                    decoration: InputDecoration(labelText: l10n.documentType),
+                    initialValue: _documentTypeId,
+                    decoration:
+                        InputDecoration(labelText: '${l10n.documentType} *'),
                     items: [
                       for (final type in types)
                         DropdownMenuItem(
-                          value: type,
+                          value: type.id,
                           child: Text(documentTypeLabel(l10n, type)),
                         ),
                     ],
-                    onChanged: (type) => _selectType(type!),
+                    onChanged: (id) => _selectType(types, id!),
                     autovalidateMode: AutovalidateMode.onUserInteraction,
-                    validator: (type) =>
-                        type == null ? l10n.fieldRequired : null,
+                    validator: (id) => id == null ? l10n.fieldRequired : null,
                   );
                 },
               ),
               gap,
               TextFormField(
                 controller: _nameController,
-                decoration: InputDecoration(labelText: l10n.documentName),
+                decoration:
+                    InputDecoration(labelText: '${l10n.documentName} *'),
                 textCapitalization: TextCapitalization.sentences,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
                 validator: (value) => validateRequired(context, value),

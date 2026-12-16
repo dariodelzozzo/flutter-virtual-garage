@@ -76,7 +76,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get vehicleDeleted => 'Veicolo eliminato';
 
   @override
-  String vehicleDeleteTitle(String name) {
+  String deleteTitle(String name) {
     return 'Eliminare $name?';
   }
 
@@ -91,7 +91,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get vehicleEditTitle => 'Modifica veicolo';
 
   @override
-  String get vehicleName => 'Nome *';
+  String get vehicleName => 'Nome';
 
   @override
   String get vehicleNameHint => 'Per esempio: Auto di famiglia';
@@ -161,10 +161,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get documentNewTitle => 'Nuovo documento';
 
   @override
-  String get documentType => 'Tipo *';
+  String get documentEditTitle => 'Modifica documento';
 
   @override
-  String get documentName => 'Nome *';
+  String get documentLoadError => 'Impossibile caricare il documento.';
+
+  @override
+  String get documentType => 'Tipo';
+
+  @override
+  String get documentName => 'Nome';
 
   @override
   String get documentDueDate => 'Scadenza';
@@ -183,6 +189,15 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get documentSaveError => 'Impossibile salvare il documento.';
+
+  @override
+  String get documentDeleteMessage => 'L\'operazione non si può annullare.';
+
+  @override
+  String get documentDeleted => 'Documento eliminato';
+
+  @override
+  String get documentDeleteError => 'Impossibile eliminare il documento.';
 
   @override
   String get amountInvalid => 'Importo non valido. Esempio: 450,50';

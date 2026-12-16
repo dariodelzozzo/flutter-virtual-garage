@@ -98,8 +98,7 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text(AppLocalizations.of(context).vehicleSaveError)),
+        SnackBar(content: Text(AppLocalizations.of(context).vehicleSaveError)),
       );
     }
   }
@@ -132,7 +131,7 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
               TextFormField(
                 controller: _nameController,
                 decoration: InputDecoration(
-                  labelText: l10n.vehicleName,
+                  labelText: '${l10n.vehicleName} *',
                   hintText: l10n.vehicleNameHint,
                 ),
                 textCapitalization: TextCapitalization.sentences,

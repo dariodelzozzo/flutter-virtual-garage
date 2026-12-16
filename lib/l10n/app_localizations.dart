@@ -225,11 +225,11 @@ abstract class AppLocalizations {
   /// **'Vehicle deleted'**
   String get vehicleDeleted;
 
-  /// No description provided for @vehicleDeleteTitle.
+  /// No description provided for @deleteTitle.
   ///
   /// In en, this message translates to:
   /// **'Delete {name}?'**
-  String vehicleDeleteTitle(String name);
+  String deleteTitle(String name);
 
   /// No description provided for @vehicleDeleteMessage.
   ///
@@ -252,7 +252,7 @@ abstract class AppLocalizations {
   /// No description provided for @vehicleName.
   ///
   /// In en, this message translates to:
-  /// **'Name *'**
+  /// **'Name'**
   String get vehicleName;
 
   /// No description provided for @vehicleNameHint.
@@ -387,16 +387,28 @@ abstract class AppLocalizations {
   /// **'New Document'**
   String get documentNewTitle;
 
+  /// No description provided for @documentEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Document'**
+  String get documentEditTitle;
+
+  /// No description provided for @documentLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the document.'**
+  String get documentLoadError;
+
   /// No description provided for @documentType.
   ///
   /// In en, this message translates to:
-  /// **'Type *'**
+  /// **'Type'**
   String get documentType;
 
   /// No description provided for @documentName.
   ///
   /// In en, this message translates to:
-  /// **'Name *'**
+  /// **'Name'**
   String get documentName;
 
   /// No description provided for @documentDueDate.
@@ -434,6 +446,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save the document.'**
   String get documentSaveError;
+
+  /// No description provided for @documentDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get documentDeleteMessage;
+
+  /// No description provided for @documentDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Document deleted'**
+  String get documentDeleted;
+
+  /// No description provided for @documentDeleteError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete the document.'**
+  String get documentDeleteError;
 
   /// No description provided for @amountInvalid.
   ///

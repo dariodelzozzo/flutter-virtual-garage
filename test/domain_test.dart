@@ -34,4 +34,16 @@ void main() {
       expect(parseAmountCents(text), isNull, reason: text);
     }
   });
+
+  test('an amount is written in the language of the phone', () {
+    expect(formatAmountCents(45050, 'it'), '450,50');
+    expect(formatAmountCents(45050, 'en'), '450.50');
+    expect(formatAmountCents(5, 'it'), '0,05');
+  });
+
+  test('an amount can be written and read back without changes', () {
+    for (final cents in [0, 1, 99, 45050, 120000, 99999999999]) {
+      expect(parseAmountCents(formatAmountCents(cents, 'it')), cents);
+    }
+  });
 }

@@ -75,7 +75,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vehicleDeleted => 'Vehicle deleted';
 
   @override
-  String vehicleDeleteTitle(String name) {
+  String deleteTitle(String name) {
     return 'Delete $name?';
   }
 
@@ -90,7 +90,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vehicleEditTitle => 'Edit Vehicle';
 
   @override
-  String get vehicleName => 'Name *';
+  String get vehicleName => 'Name';
 
   @override
   String get vehicleNameHint => 'For example: Family car';
@@ -160,10 +160,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentNewTitle => 'New Document';
 
   @override
-  String get documentType => 'Type *';
+  String get documentEditTitle => 'Edit Document';
 
   @override
-  String get documentName => 'Name *';
+  String get documentLoadError => 'Could not load the document.';
+
+  @override
+  String get documentType => 'Type';
+
+  @override
+  String get documentName => 'Name';
 
   @override
   String get documentDueDate => 'Due date';
@@ -182,6 +188,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get documentSaveError => 'Could not save the document.';
+
+  @override
+  String get documentDeleteMessage => 'This cannot be undone.';
+
+  @override
+  String get documentDeleted => 'Document deleted';
+
+  @override
+  String get documentDeleteError => 'Could not delete the document.';
 
   @override
   String get amountInvalid => 'Invalid amount. Example: 450.50';

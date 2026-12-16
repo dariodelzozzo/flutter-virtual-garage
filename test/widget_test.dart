@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:virtual_garage/database/database_service.dart';
+import 'package:virtual_garage/domain/models/document.dart';
 import 'package:virtual_garage/domain/models/vehicle.dart';
 import 'package:virtual_garage/domain/repository/document_repository.dart';
 import 'package:virtual_garage/domain/repository/vehicle_repository.dart';
@@ -309,5 +310,80 @@ void main() {
     expect(document.name, 'Insurance');
     expect(document.amountCents, 45050);
     expect(document.issueDate, isNull);
+  });
+
+  testWidgets('a document can be opened, edited and deleted', (tester) async {
+    final createDate = DateTime(2026, 1, 2, 3, 4);
+    await tester.runAsync(() async {
+      final vehicleId =
+          await VehicleRepository().insertVehicle(Vehicle(name: 'Panda'));
+      await DocumentRepository().insertDocument(Document(
+        vehicleId: vehicleId,
+        documentTypeId: 1,
+        name: 'Insurance',
+        documentNumber: 'POL-1',
+        issueDate: DateTime(2020, 3, 8),
+        dueDate: DateTime(2021, 3, 8),
+        amountCents: 45050,
+        notes: 'Full cover',
+        createDate: createDate,
+      ));
+    });
+    await startApp(tester);
+    await waitFor(tester, find.text('Panda'));
+    await tester.tap(find.text('Panda'));
+    await waitFor(tester, find.text('Documents'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Documents'));
+    await waitFor(tester, find.text('Insurance'));
+    await tester.pumpAndSettle();
+
+    // Details
+    await tester.tap(find.text('Insurance'));
+    await waitFor(tester, find.text('POL-1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Expired on 3/8/2021'), findsOneWidget);
+    expect(find.text('3/8/2020'), findsOneWidget);
+    expect(find.text('450.50'), findsOneWidget);
+
+    // Edit: the name follows the type, because the user had not changed it.
+    await tester.tap(find.byTooltip('Edit'));
+    await waitFor(tester, find.text('Edit Document'));
+    await tester.pumpAndSettle();
+    expect(find.text('450.50'), findsOneWidget);
+    await tester.tap(find.text('Type *'));
+    await waitFor(tester, find.text('Road tax'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Road tax'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('Notes'), '');
+    await tester.tap(find.text('Save'));
+    await waitFor(tester, find.byTooltip('Delete'));
+    await tester.pumpAndSettle();
+    await waitFor(tester, find.widgetWithText(AppBar, 'Road tax'));
+
+    final document = (await tester
+            .runAsync(() => DocumentRepository().getAllDocuments()))!
+        .single;
+    expect(document.name, 'Road tax');
+    expect(document.documentTypeId, 2);
+    expect(document.notes, isNull);
+    expect(document.documentNumber, 'POL-1');
+    expect(document.amountCents, 45050);
+    expect(document.issueDate, DateTime(2020, 3, 8));
+    expect(document.dueDate, DateTime(2021, 3, 8));
+    expect(document.createDate, createDate);
+    expect(document.writeDate, isNotNull);
+
+    // Delete
+    await tester.tap(find.byTooltip('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete Road tax?'), findsOneWidget);
+    await tester.tap(find.text('Delete'));
+    await waitFor(tester, find.textContaining('No documents yet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Document deleted'), findsOneWidget);
+    expect(await tester.runAsync(() => DocumentRepository().getAllDocuments()),
+        isEmpty);
   });
 }
