@@ -12,6 +12,7 @@ import 'package:virtual_garage/domain/repository/document_type_repository.dart';
 import 'package:virtual_garage/domain/repository/vehicle_repository.dart';
 import 'package:virtual_garage/domain/repository/vehicle_type_repository.dart';
 import 'package:virtual_garage/l10n/app_localizations.dart';
+import 'package:virtual_garage/screens/document/document_type_label.dart';
 import 'package:virtual_garage/screens/vehicle/vehicle_type_label.dart';
 
 void main() {
@@ -70,12 +71,15 @@ void main() {
         ['insurance', 'road_tax', 'inspection', 'registration', 'other']);
   });
 
-  test('every default vehicle type is translated', () async {
+  test('every default type is translated', () async {
     final english = lookupAppLocalizations(const Locale('en'));
 
     // Without a translation the label would be the Italian name from the DB.
     for (final type in await vehicleTypes.getAllVehicleTypes()) {
       expect(vehicleTypeLabel(english, type), isNot(type.name));
+    }
+    for (final type in await documentTypes.getAllDocumentTypes()) {
+      expect(documentTypeLabel(english, type), isNot(type.name));
     }
   });
 
@@ -99,6 +103,30 @@ void main() {
     ));
 
     expect((await documents.getDocumentById(id))!.dueDate, isNull);
+  });
+
+  test('active documents are sorted by due date', () async {
+    final vehicleId = await insertVehicle();
+    final otherVehicleId = await insertVehicle();
+    final typeId = (await documentTypes.getAllDocumentTypes()).first.id!;
+
+    Future<void> insert(String name, int vehicleId,
+            {DateTime? dueDate, DateTime? archivedAt}) =>
+        documents.insertDocument(Document(
+          vehicleId: vehicleId,
+          documentTypeId: typeId,
+          name: name,
+          dueDate: dueDate,
+          archivedAt: archivedAt,
+        ));
+    await insert('no due date', vehicleId);
+    await insert('second', vehicleId, dueDate: DateTime(2027, 1, 10));
+    await insert('first', vehicleId, dueDate: DateTime(2026, 12, 20));
+    await insert('archived', vehicleId, archivedAt: DateTime(2026));
+    await insert('other vehicle', otherVehicleId);
+
+    final active = await documents.getActiveDocuments(vehicleId);
+    expect(active.map((d) => d.name), ['first', 'second', 'no due date']);
   });
 
   test('a vehicle is read back as it was saved', () async {

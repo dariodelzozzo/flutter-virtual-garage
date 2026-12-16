@@ -350,6 +350,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other'**
   String get vehicleTypeOther;
+
+  /// No description provided for @vehicleTabDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get vehicleTabDetails;
+
+  /// No description provided for @vehicleTabDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get vehicleTabDocuments;
+
+  /// No description provided for @documentsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No documents yet.\nTap + to add the first one, for example the insurance.'**
+  String get documentsEmpty;
+
+  /// No description provided for @documentsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the documents.'**
+  String get documentsLoadError;
+
+  /// No description provided for @documentAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add document'**
+  String get documentAdd;
+
+  /// No description provided for @documentNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Document'**
+  String get documentNewTitle;
+
+  /// No description provided for @documentType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type *'**
+  String get documentType;
+
+  /// No description provided for @documentName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name *'**
+  String get documentName;
+
+  /// No description provided for @documentDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get documentDueDate;
+
+  /// No description provided for @documentIssueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Issue date'**
+  String get documentIssueDate;
+
+  /// No description provided for @documentNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Document number'**
+  String get documentNumber;
+
+  /// No description provided for @documentAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get documentAmount;
+
+  /// No description provided for @documentNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get documentNotes;
+
+  /// No description provided for @documentSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the document.'**
+  String get documentSaveError;
+
+  /// No description provided for @amountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid amount. Example: 450.50'**
+  String get amountInvalid;
+
+  /// No description provided for @dueNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No due date'**
+  String get dueNone;
+
+  /// No description provided for @dueValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires on {date}'**
+  String dueValid(String date);
+
+  /// No description provided for @dueExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired on {date}'**
+  String dueExpired(String date);
+
+  /// No description provided for @dueSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Expires today} =1{Expires tomorrow} other{Expires in {days} days}} · {date}'**
+  String dueSoon(int days, String date);
+
+  /// No description provided for @documentTypeInsurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance'**
+  String get documentTypeInsurance;
+
+  /// No description provided for @documentTypeRoadTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Road tax'**
+  String get documentTypeRoadTax;
+
+  /// No description provided for @documentTypeInspection.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspection'**
+  String get documentTypeInspection;
+
+  /// No description provided for @documentTypeRegistration.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration certificate'**
+  String get documentTypeRegistration;
+
+  /// No description provided for @documentTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get documentTypeOther;
 }
 
 class _AppLocalizationsDelegate

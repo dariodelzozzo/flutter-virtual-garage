@@ -140,4 +140,90 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get vehicleTypeOther => 'Altro';
+
+  @override
+  String get vehicleTabDetails => 'Dati';
+
+  @override
+  String get vehicleTabDocuments => 'Documenti';
+
+  @override
+  String get documentsEmpty =>
+      'Non ci sono ancora documenti.\nTocca + per aggiungere il primo, per esempio l\'assicurazione.';
+
+  @override
+  String get documentsLoadError => 'Impossibile caricare i documenti.';
+
+  @override
+  String get documentAdd => 'Aggiungi documento';
+
+  @override
+  String get documentNewTitle => 'Nuovo documento';
+
+  @override
+  String get documentType => 'Tipo *';
+
+  @override
+  String get documentName => 'Nome *';
+
+  @override
+  String get documentDueDate => 'Scadenza';
+
+  @override
+  String get documentIssueDate => 'Data di emissione';
+
+  @override
+  String get documentNumber => 'Numero documento';
+
+  @override
+  String get documentAmount => 'Importo';
+
+  @override
+  String get documentNotes => 'Note';
+
+  @override
+  String get documentSaveError => 'Impossibile salvare il documento.';
+
+  @override
+  String get amountInvalid => 'Importo non valido. Esempio: 450,50';
+
+  @override
+  String get dueNone => 'Senza scadenza';
+
+  @override
+  String dueValid(String date) {
+    return 'Scade il $date';
+  }
+
+  @override
+  String dueExpired(String date) {
+    return 'Scaduto il $date';
+  }
+
+  @override
+  String dueSoon(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Scade tra $days giorni',
+      one: 'Scade domani',
+      zero: 'Scade oggi',
+    );
+    return '$_temp0 · $date';
+  }
+
+  @override
+  String get documentTypeInsurance => 'Assicurazione';
+
+  @override
+  String get documentTypeRoadTax => 'Bollo';
+
+  @override
+  String get documentTypeInspection => 'Revisione';
+
+  @override
+  String get documentTypeRegistration => 'Libretto';
+
+  @override
+  String get documentTypeOther => 'Altro';
 }

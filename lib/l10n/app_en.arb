@@ -49,5 +49,49 @@
   "vehicleTypeBicycle": "Bicycle",
   "vehicleTypeKickScooter": "Kick scooter",
   "vehicleTypeBoat": "Boat",
-  "vehicleTypeOther": "Other"
+  "vehicleTypeOther": "Other",
+
+  "vehicleTabDetails": "Details",
+  "vehicleTabDocuments": "Documents",
+
+  "documentsEmpty": "No documents yet.\nTap + to add the first one, for example the insurance.",
+  "documentsLoadError": "Could not load the documents.",
+  "documentAdd": "Add document",
+  "documentNewTitle": "New Document",
+  "documentType": "Type *",
+  "documentName": "Name *",
+  "documentDueDate": "Due date",
+  "documentIssueDate": "Issue date",
+  "documentNumber": "Document number",
+  "documentAmount": "Amount",
+  "documentNotes": "Notes",
+  "documentSaveError": "Could not save the document.",
+  "amountInvalid": "Invalid amount. Example: 450.50",
+
+  "dueNone": "No due date",
+  "dueValid": "Expires on {date}",
+  "@dueValid": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "dueExpired": "Expired on {date}",
+  "@dueExpired": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "dueSoon": "{days, plural, =0{Expires today} =1{Expires tomorrow} other{Expires in {days} days}} · {date}",
+  "@dueSoon": {
+    "placeholders": {
+      "days": {"type": "int"},
+      "date": {"type": "String"}
+    }
+  },
+
+  "documentTypeInsurance": "Insurance",
+  "documentTypeRoadTax": "Road tax",
+  "documentTypeInspection": "Inspection",
+  "documentTypeRegistration": "Registration certificate",
+  "documentTypeOther": "Other"
 }

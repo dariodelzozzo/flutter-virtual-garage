@@ -5,6 +5,8 @@ import 'package:virtual_garage/domain/repository/vehicle_repository.dart';
 import 'package:virtual_garage/domain/repository/vehicle_type_repository.dart';
 import 'package:virtual_garage/l10n/app_localizations.dart';
 import 'package:virtual_garage/screens/vehicle/vehicle_type_label.dart';
+import 'package:virtual_garage/widgets/date_field.dart';
+import 'package:virtual_garage/widgets/form_helpers.dart';
 
 /// Form to add a vehicle, or to edit the given one.
 /// Closes with `true` when the vehicle is saved.
@@ -27,7 +29,6 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
   final _licensePlateController = TextEditingController();
   final _brandController = TextEditingController();
   final _modelController = TextEditingController();
-  final _registrationDateController = TextEditingController();
   final _notesController = TextEditingController();
 
   late final Future<List<VehicleType>> _vehicleTypes;
@@ -53,14 +54,6 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
     }
   }
 
-  // The date format depends on the language, which comes from the context: it
-  // is not available yet in initState(), but it is here.
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _showRegistrationDate();
-  }
-
   // Controllers must be released when the page is closed.
   @override
   void dispose() {
@@ -68,40 +61,8 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
     _licensePlateController.dispose();
     _brandController.dispose();
     _modelController.dispose();
-    _registrationDateController.dispose();
     _notesController.dispose();
     super.dispose();
-  }
-
-  void _showRegistrationDate() {
-    final date = _registrationDate;
-    _registrationDateController.text = date == null
-        ? ''
-        : MaterialLocalizations.of(context).formatCompactDate(date);
-  }
-
-  Future<void> _pickRegistrationDate() async {
-    final now = DateTime.now();
-    final date = await showDatePicker(
-      context: context,
-      initialDate: _registrationDate ?? now,
-      firstDate: DateTime(1900),
-      lastDate: now,
-    );
-    // The page may have been closed while we were waiting.
-    if (date == null || !mounted) return;
-
-    setState(() {
-      _registrationDate = date;
-      _showRegistrationDate();
-    });
-  }
-
-  void _clearRegistrationDate() {
-    setState(() {
-      _registrationDate = null;
-      _showRegistrationDate();
-    });
   }
 
   Future<void> _save() async {
@@ -118,11 +79,11 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
       archivedAt: oldVehicle?.archivedAt,
       vehicleTypeId: _vehicleTypeId,
       name: _nameController.text.trim(),
-      licensePlate: _textOrNull(_licensePlateController)?.toUpperCase(),
-      brand: _textOrNull(_brandController),
-      model: _textOrNull(_modelController),
+      licensePlate: textOrNull(_licensePlateController)?.toUpperCase(),
+      brand: textOrNull(_brandController),
+      model: textOrNull(_modelController),
       registrationDate: _registrationDate,
-      notes: _textOrNull(_notesController),
+      notes: textOrNull(_notesController),
     );
 
     try {
@@ -141,19 +102,6 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
             content: Text(AppLocalizations.of(context).vehicleSaveError)),
       );
     }
-  }
-
-  /// An optional field left empty is saved as null.
-  String? _textOrNull(TextEditingController controller) {
-    final text = controller.text.trim();
-    return text.isEmpty ? null : text;
-  }
-
-  String? _validateRequired(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return AppLocalizations.of(context).fieldRequired;
-    }
-    return null;
   }
 
   @override
@@ -191,7 +139,7 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
                 textInputAction: TextInputAction.next,
                 // Updates the error message while the user is typing
                 autovalidateMode: AutovalidateMode.onUserInteraction,
-                validator: _validateRequired,
+                validator: (value) => validateRequired(context, value),
               ),
               gap,
               TextFormField(
@@ -210,6 +158,8 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
                   // shows the field as disabled.
                   final types = snapshot.data ?? [];
                   return DropdownButtonFormField<int>(
+                    // Keeps long names inside the width of the field
+                    isExpanded: true,
                     initialValue: _vehicleTypeId,
                     decoration: InputDecoration(labelText: l10n.vehicleType),
                     items: [
@@ -238,21 +188,12 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
                 textInputAction: TextInputAction.next,
               ),
               gap,
-              TextFormField(
-                controller: _registrationDateController,
-                // The date is chosen from the calendar, not typed
-                readOnly: true,
-                onTap: _pickRegistrationDate,
-                decoration: InputDecoration(
-                  labelText: l10n.vehicleRegistrationDate,
-                  suffixIcon: _registrationDate == null
-                      ? const Icon(Icons.calendar_today)
-                      : IconButton(
-                          onPressed: _clearRegistrationDate,
-                          tooltip: l10n.clearDate,
-                          icon: const Icon(Icons.clear),
-                        ),
-                ),
+              DateField(
+                label: l10n.vehicleRegistrationDate,
+                value: _registrationDate,
+                onChanged: (date) => setState(() => _registrationDate = date),
+                firstDate: DateTime(1900),
+                lastDate: DateTime.now(),
               ),
               gap,
               TextFormField(

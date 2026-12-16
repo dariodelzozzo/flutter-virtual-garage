@@ -5,8 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:virtual_garage/database/database_service.dart';
 import 'package:virtual_garage/domain/models/vehicle.dart';
+import 'package:virtual_garage/domain/repository/document_repository.dart';
 import 'package:virtual_garage/domain/repository/vehicle_repository.dart';
 import 'package:virtual_garage/main.dart';
+import 'package:virtual_garage/widgets/date_field.dart';
 
 void main() {
   late Directory tempDir;
@@ -44,6 +46,9 @@ void main() {
 
   Finder field(String label) => find.ancestor(
       of: find.text(label), matching: find.byType(TextFormField));
+
+  Finder dateField(String label) => find.ancestor(
+      of: find.text(label), matching: find.byType(DateField));
 
   testWidgets('an empty garage invites to add a vehicle', (tester) async {
     await startApp(tester);
@@ -108,7 +113,7 @@ void main() {
     await tester.tap(find.text('Motorcycle'));
     await tester.pumpAndSettle();
 
-    await tester.tap(field('Registration date'));
+    await tester.tap(dateField('Registration date'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
@@ -252,5 +257,57 @@ void main() {
     expect(find.text('Vehicle deleted'), findsOneWidget);
     expect(await tester.runAsync(() => VehicleRepository().getAllVehicles()),
         isEmpty);
+  });
+
+  testWidgets('a document can be added to a vehicle', (tester) async {
+    await tester.runAsync(
+        () => VehicleRepository().insertVehicle(Vehicle(name: 'Panda')));
+    await startApp(tester);
+    await waitFor(tester, find.text('Panda'));
+    await tester.tap(find.text('Panda'));
+    await waitFor(tester, find.text('Documents'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Documents'));
+    await waitFor(tester, find.textContaining('No documents yet'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Add document'));
+    await waitFor(tester, find.text('New Document'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+    expect(find.text('Required field'), findsNWidgets(2));
+
+    // Choosing the type also fills in the name.
+    await tester.tap(find.text('Type *'));
+    await waitFor(tester, find.text('Insurance'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Insurance'));
+    await tester.pumpAndSettle();
+    expect(find.text('Required field'), findsNothing);
+
+    // The calendar opens on today.
+    await tester.tap(dateField('Due date'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(field('Amount'), 'abc');
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+    expect(find.textContaining('Invalid amount'), findsOneWidget);
+    await tester.enterText(field('Amount'), '450,5');
+    await tester.tap(find.text('Save'));
+
+    await waitFor(tester, find.textContaining('Expires today'));
+    await tester.pumpAndSettle();
+    expect(find.text('Insurance'), findsOneWidget);
+
+    final document = (await tester
+            .runAsync(() => DocumentRepository().getAllDocuments()))!
+        .single;
+    expect(document.name, 'Insurance');
+    expect(document.amountCents, 45050);
+    expect(document.issueDate, isNull);
   });
 }

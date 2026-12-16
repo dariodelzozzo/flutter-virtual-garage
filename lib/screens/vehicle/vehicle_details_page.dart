@@ -4,6 +4,7 @@ import 'package:virtual_garage/domain/models/vehicle_type.dart';
 import 'package:virtual_garage/domain/repository/vehicle_repository.dart';
 import 'package:virtual_garage/domain/repository/vehicle_type_repository.dart';
 import 'package:virtual_garage/l10n/app_localizations.dart';
+import 'package:virtual_garage/screens/document/document_list_tab.dart';
 import 'package:virtual_garage/screens/vehicle/vehicle_form_page.dart';
 import 'package:virtual_garage/screens/vehicle/vehicle_type_label.dart';
 
@@ -43,7 +44,8 @@ class _VehicleDetailsPageState extends State<VehicleDetailsPage> {
   Future<void> _openFormPage(Vehicle vehicle) async {
     final saved = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (context) => VehicleFormPage(vehicle: vehicle)),
+      MaterialPageRoute(
+          builder: (context) => VehicleFormPage(vehicle: vehicle)),
     );
     if (saved != true || !mounted) return;
 
@@ -140,19 +142,33 @@ class _VehicleDetailsPageState extends State<VehicleDetailsPage> {
         }
 
         final (vehicle, type) = snapshot.data!;
-        return Scaffold(
-          appBar: AppBar(
-            title: Text(vehicle.name),
-            actions: [
-              IconButton(
-                onPressed: () => _openFormPage(vehicle),
-                tooltip: l10n.edit,
-                icon: const Icon(Icons.edit),
+        return DefaultTabController(
+          length: 2,
+          child: Scaffold(
+            appBar: AppBar(
+              title: Text(vehicle.name),
+              bottom: TabBar(
+                tabs: [
+                  Tab(text: l10n.vehicleTabDetails),
+                  Tab(text: l10n.vehicleTabDocuments),
+                ],
               ),
-              _menu(vehicle),
-            ],
+              actions: [
+                IconButton(
+                  onPressed: () => _openFormPage(vehicle),
+                  tooltip: l10n.edit,
+                  icon: const Icon(Icons.edit),
+                ),
+                _menu(vehicle),
+              ],
+            ),
+            body: TabBarView(
+              children: [
+                _detailsList(vehicle, type),
+                DocumentListTab(vehicleId: vehicle.id!),
+              ],
+            ),
           ),
-          body: _detailsList(vehicle, type),
         );
       },
     );

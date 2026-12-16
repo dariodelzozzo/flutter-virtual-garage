@@ -44,5 +44,33 @@
   "vehicleTypeBicycle": "Bicicletta",
   "vehicleTypeKickScooter": "Monopattino",
   "vehicleTypeBoat": "Barca",
-  "vehicleTypeOther": "Altro"
+  "vehicleTypeOther": "Altro",
+
+  "vehicleTabDetails": "Dati",
+  "vehicleTabDocuments": "Documenti",
+
+  "documentsEmpty": "Non ci sono ancora documenti.\nTocca + per aggiungere il primo, per esempio l'assicurazione.",
+  "documentsLoadError": "Impossibile caricare i documenti.",
+  "documentAdd": "Aggiungi documento",
+  "documentNewTitle": "Nuovo documento",
+  "documentType": "Tipo *",
+  "documentName": "Nome *",
+  "documentDueDate": "Scadenza",
+  "documentIssueDate": "Data di emissione",
+  "documentNumber": "Numero documento",
+  "documentAmount": "Importo",
+  "documentNotes": "Note",
+  "documentSaveError": "Impossibile salvare il documento.",
+  "amountInvalid": "Importo non valido. Esempio: 450,50",
+
+  "dueNone": "Senza scadenza",
+  "dueValid": "Scade il {date}",
+  "dueExpired": "Scaduto il {date}",
+  "dueSoon": "{days, plural, =0{Scade oggi} =1{Scade domani} other{Scade tra {days} giorni}} · {date}",
+
+  "documentTypeInsurance": "Assicurazione",
+  "documentTypeRoadTax": "Bollo",
+  "documentTypeInspection": "Revisione",
+  "documentTypeRegistration": "Libretto",
+  "documentTypeOther": "Altro"
 }

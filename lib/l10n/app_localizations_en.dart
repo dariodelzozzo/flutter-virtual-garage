@@ -139,4 +139,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vehicleTypeOther => 'Other';
+
+  @override
+  String get vehicleTabDetails => 'Details';
+
+  @override
+  String get vehicleTabDocuments => 'Documents';
+
+  @override
+  String get documentsEmpty =>
+      'No documents yet.\nTap + to add the first one, for example the insurance.';
+
+  @override
+  String get documentsLoadError => 'Could not load the documents.';
+
+  @override
+  String get documentAdd => 'Add document';
+
+  @override
+  String get documentNewTitle => 'New Document';
+
+  @override
+  String get documentType => 'Type *';
+
+  @override
+  String get documentName => 'Name *';
+
+  @override
+  String get documentDueDate => 'Due date';
+
+  @override
+  String get documentIssueDate => 'Issue date';
+
+  @override
+  String get documentNumber => 'Document number';
+
+  @override
+  String get documentAmount => 'Amount';
+
+  @override
+  String get documentNotes => 'Notes';
+
+  @override
+  String get documentSaveError => 'Could not save the document.';
+
+  @override
+  String get amountInvalid => 'Invalid amount. Example: 450.50';
+
+  @override
+  String get dueNone => 'No due date';
+
+  @override
+  String dueValid(String date) {
+    return 'Expires on $date';
+  }
+
+  @override
+  String dueExpired(String date) {
+    return 'Expired on $date';
+  }
+
+  @override
+  String dueSoon(int days, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Expires in $days days',
+      one: 'Expires tomorrow',
+      zero: 'Expires today',
+    );
+    return '$_temp0 · $date';
+  }
+
+  @override
+  String get documentTypeInsurance => 'Insurance';
+
+  @override
+  String get documentTypeRoadTax => 'Road tax';
+
+  @override
+  String get documentTypeInspection => 'Inspection';
+
+  @override
+  String get documentTypeRegistration => 'Registration certificate';
+
+  @override
+  String get documentTypeOther => 'Other';
 }
