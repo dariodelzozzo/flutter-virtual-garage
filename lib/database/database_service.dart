@@ -38,10 +38,13 @@ class DatabaseService {
     return await db.insert(table, values);
   }
 
-  // Generic method to get all the records
-  Future<List<Map<String, dynamic>>> getAll(String table) async {
+  // Generic method to get all the records, or only the ones matching [where]
+  Future<List<Map<String, dynamic>>> getAll(
+    String table, {
+    String? where,
+  }) async {
     final db = await database;
-    return await db.query(table);
+    return await db.query(table, where: where);
   }
 
   // Generic method to find a record by ID

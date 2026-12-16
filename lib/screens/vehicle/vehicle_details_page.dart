@@ -52,6 +52,73 @@ class _VehicleDetailsPageState extends State<VehicleDetailsPage> {
     });
   }
 
+  Future<void> _setArchived(Vehicle vehicle, bool archived) async {
+    final l10n = AppLocalizations.of(context);
+    vehicle.archivedAt = archived ? DateTime.now() : null;
+    await _runAndClose(
+      () => VehicleRepository().updateVehicle(vehicle),
+      archived ? l10n.vehicleArchived : l10n.vehicleRestored,
+    );
+  }
+
+  Future<void> _delete(Vehicle vehicle) async {
+    final l10n = AppLocalizations.of(context);
+
+    // showDialog() works like a page: it completes with the value given to
+    // pop(), or with null when the user taps outside the dialog.
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.vehicleDeleteTitle(vehicle.name)),
+        content: Text(l10n.vehicleDeleteMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+            ),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    await _runAndClose(
+      () => VehicleRepository().deleteVehicle(vehicle.id!),
+      l10n.vehicleDeleted,
+    );
+  }
+
+  /// Runs a DB operation, then goes back to the list showing [message].
+  Future<void> _runAndClose(
+    Future<void> Function() operation,
+    String message,
+  ) async {
+    // Shows the messages above all the pages, so they stay visible after pop().
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await operation();
+      if (!mounted) return;
+      Navigator.pop(context);
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+    } on Exception {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+            content: Text(AppLocalizations.of(context).vehicleUpdateError)),
+      );
+      // Show again what is really saved in the DB.
+      setState(() {
+        _details = _loadDetails();
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -82,6 +149,7 @@ class _VehicleDetailsPageState extends State<VehicleDetailsPage> {
                 tooltip: l10n.edit,
                 icon: const Icon(Icons.edit),
               ),
+              _menu(vehicle),
             ],
           ),
           body: _detailsList(vehicle, type),
@@ -90,15 +158,41 @@ class _VehicleDetailsPageState extends State<VehicleDetailsPage> {
     );
   }
 
+  /// Menu with the less frequent actions (the three dots).
+  Widget _menu(Vehicle vehicle) {
+    final l10n = AppLocalizations.of(context);
+    final isArchived = vehicle.archivedAt != null;
+
+    return PopupMenuButton<void>(
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          onTap: () => _setArchived(vehicle, !isArchived),
+          child: Text(isArchived ? l10n.restore : l10n.archive),
+        ),
+        PopupMenuItem(
+          onTap: () => _delete(vehicle),
+          child: Text(l10n.delete),
+        ),
+      ],
+    );
+  }
+
   Widget _detailsList(Vehicle vehicle, VehicleType? type) {
     final l10n = AppLocalizations.of(context);
     final registrationDate = vehicle.registrationDate;
+    final archivedAt = vehicle.archivedAt;
 
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: 16),
       children: [
         const Image(height: 160, image: AssetImage('images/no_img.png')),
         const SizedBox(height: 16),
+        if (archivedAt != null)
+          _detail(
+            Icons.inventory_2_outlined,
+            l10n.vehicleArchivedAt,
+            MaterialLocalizations.of(context).formatCompactDate(archivedAt),
+          ),
         _detail(
           Icons.category,
           l10n.vehicleType,

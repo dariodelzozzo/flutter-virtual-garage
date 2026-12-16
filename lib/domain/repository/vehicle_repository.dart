@@ -13,6 +13,22 @@ class VehicleRepository {
     return results.map((map) => Vehicle.fromMap(map)).toList();
   }
 
+  Future<List<Vehicle>> getActiveVehicles() async {
+    final results = await _databaseService.getAll(
+      Vehicle.tableName,
+      where: 'archivedAt IS NULL',
+    );
+    return results.map((map) => Vehicle.fromMap(map)).toList();
+  }
+
+  Future<List<Vehicle>> getArchivedVehicles() async {
+    final results = await _databaseService.getAll(
+      Vehicle.tableName,
+      where: 'archivedAt IS NOT NULL',
+    );
+    return results.map((map) => Vehicle.fromMap(map)).toList();
+  }
+
   Future<Vehicle?> getVehicleById(int id) async {
     final result = await _databaseService.getById(Vehicle.tableName, id);
     return result != null ? Vehicle.fromMap(result) : null;

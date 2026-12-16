@@ -23,6 +23,14 @@ void main() {
     await tempDir.delete(recursive: true);
   });
 
+  /// Starts the app on a phone-sized screen (the default one is 800x600).
+  Future<void> startApp(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2220);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const VirtualGarage());
+  }
+
   /// Widget tests run on a fake clock, where the real DB never answers.
   /// runAsync() lets real time pass until [finder] finds something.
   Future<void> waitFor(WidgetTester tester, Finder finder) async {
@@ -38,7 +46,7 @@ void main() {
       of: find.text(label), matching: find.byType(TextFormField));
 
   testWidgets('an empty garage invites to add a vehicle', (tester) async {
-    await tester.pumpWidget(const VirtualGarage());
+    await startApp(tester);
     expect(find.text('Your Vehicles'), findsOneWidget);
 
     await waitFor(tester, find.textContaining('No vehicles yet'));
@@ -48,14 +56,14 @@ void main() {
     tester.platformDispatcher.localesTestValue = const [Locale('it', 'IT')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
 
-    await tester.pumpWidget(const VirtualGarage());
+    await startApp(tester);
     expect(find.text('I tuoi veicoli'), findsOneWidget);
 
     await waitFor(tester, find.textContaining('Non ci sono ancora veicoli'));
   });
 
   testWidgets('only the name is required', (tester) async {
-    await tester.pumpWidget(const VirtualGarage());
+    await startApp(tester);
     await waitFor(tester, find.textContaining('No vehicles yet'));
     await tester.tap(find.byTooltip('Add vehicle'));
     await waitFor(tester, find.text('New Vehicle'));
@@ -83,7 +91,7 @@ void main() {
   });
 
   testWidgets('a new vehicle is saved and shown in the list', (tester) async {
-    await tester.pumpWidget(const VirtualGarage());
+    await startApp(tester);
     await waitFor(tester, find.textContaining('No vehicles yet'));
     await tester.tap(find.byTooltip('Add vehicle'));
     await waitFor(tester, find.text('New Vehicle'));
@@ -134,7 +142,12 @@ void main() {
           createDate: createDate,
           archivedAt: archivedAt,
         )));
-    await tester.pumpWidget(const VirtualGarage());
+    await startApp(tester);
+
+    // The vehicle is archived: open the list of the archived ones.
+    await waitFor(tester, find.textContaining('No vehicles yet'));
+    await tester.tap(find.byTooltip('Archived Vehicles'));
+    await tester.pump();
 
     // The details show the data of the vehicle.
     await waitFor(tester, find.text('Vespa'));
@@ -162,7 +175,7 @@ void main() {
     expect(find.text('Blue'), findsNothing);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(find.text('Your Vehicles'), findsOneWidget);
+    expect(find.text('Archived Vehicles'), findsOneWidget);
     await waitFor(tester, find.text('Vespa 125'));
 
     final vehicle = (await tester
@@ -176,5 +189,68 @@ void main() {
     expect(vehicle.writeDate, isNotNull);
     expect(vehicle.createDate, createDate);
     expect(vehicle.archivedAt, archivedAt);
+  });
+
+  /// Opens the details of the only vehicle in the list, then its menu.
+  Future<void> openMenu(WidgetTester tester, String vehicleName) async {
+    await waitFor(tester, find.text(vehicleName));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(vehicleName));
+    await waitFor(tester, find.byTooltip('Show menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Show menu'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a vehicle can be archived and restored', (tester) async {
+    await tester.runAsync(
+        () => VehicleRepository().insertVehicle(Vehicle(name: 'Panda')));
+    await startApp(tester);
+
+    await openMenu(tester, 'Panda');
+    await tester.tap(find.text('Archive'));
+    await waitFor(tester, find.textContaining('No vehicles yet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Vehicle archived'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Archived Vehicles'));
+    await tester.pump();
+    await openMenu(tester, 'Panda');
+    expect(find.text('Archived on'), findsOneWidget);
+    await tester.tap(find.text('Restore'));
+    await waitFor(tester, find.text('No archived vehicles.'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your Vehicles'), findsOneWidget);
+    await waitFor(tester, find.text('Panda'));
+  });
+
+  testWidgets('a vehicle is deleted only after confirming', (tester) async {
+    await tester.runAsync(
+        () => VehicleRepository().insertVehicle(Vehicle(name: 'Panda')));
+    await startApp(tester);
+
+    await openMenu(tester, 'Panda');
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete Panda?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(
+        await tester.runAsync(() => VehicleRepository().getAllVehicles()),
+        hasLength(1));
+
+    await tester.tap(find.byTooltip('Show menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await waitFor(tester, find.textContaining('No vehicles yet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Vehicle deleted'), findsOneWidget);
+    expect(await tester.runAsync(() => VehicleRepository().getAllVehicles()),
+        isEmpty);
   });
 }

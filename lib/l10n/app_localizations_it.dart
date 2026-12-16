@@ -20,6 +20,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get edit => 'Modifica';
 
   @override
+  String get cancel => 'Annulla';
+
+  @override
+  String get delete => 'Elimina';
+
+  @override
+  String get archive => 'Archivia';
+
+  @override
+  String get restore => 'Ripristina';
+
+  @override
   String get fieldRequired => 'Campo obbligatorio';
 
   @override
@@ -36,10 +48,41 @@ class AppLocalizationsIt extends AppLocalizations {
   String get vehiclesLoadError => 'Impossibile caricare i veicoli.';
 
   @override
+  String get vehiclesArchivedTitle => 'Veicoli archiviati';
+
+  @override
+  String get vehiclesArchivedEmpty => 'Non ci sono veicoli archiviati.';
+
+  @override
   String get vehicleAdd => 'Aggiungi veicolo';
 
   @override
   String get vehicleLoadError => 'Impossibile caricare il veicolo.';
+
+  @override
+  String get vehicleUpdateError =>
+      'Qualcosa è andato storto. Il veicolo non è stato modificato.';
+
+  @override
+  String get vehicleArchivedAt => 'Archiviato il';
+
+  @override
+  String get vehicleArchived => 'Veicolo archiviato';
+
+  @override
+  String get vehicleRestored => 'Veicolo ripristinato';
+
+  @override
+  String get vehicleDeleted => 'Veicolo eliminato';
+
+  @override
+  String vehicleDeleteTitle(String name) {
+    return 'Eliminare $name?';
+  }
+
+  @override
+  String get vehicleDeleteMessage =>
+      'Verranno eliminati anche tutti i suoi documenti. L\'operazione non si può annullare.\n\nPer conservare lo storico, per esempio dopo una vendita, archivialo.';
 
   @override
   String get vehicleNewTitle => 'Nuovo veicolo';

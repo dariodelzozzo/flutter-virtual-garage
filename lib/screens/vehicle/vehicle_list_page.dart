@@ -5,8 +5,11 @@ import 'package:virtual_garage/l10n/app_localizations.dart';
 import 'package:virtual_garage/screens/vehicle/vehicle_form_page.dart';
 import 'package:virtual_garage/screens/vehicle/vehicle_details_page.dart';
 
+/// List of the vehicles in use or, with [archived], of the archived ones.
 class VehicleListPage extends StatefulWidget {
-  const VehicleListPage({super.key});
+  const VehicleListPage({super.key, this.archived = false});
+
+  final bool archived;
 
   @override
   State<VehicleListPage> createState() => _VehicleListPageState();
@@ -22,7 +25,13 @@ class _VehicleListPageState extends State<VehicleListPage> {
   @override
   void initState() {
     super.initState();
-    _vehicles = _vehicleRepository.getAllVehicles();
+    _vehicles = _loadVehicles();
+  }
+
+  Future<List<Vehicle>> _loadVehicles() {
+    return widget.archived
+        ? _vehicleRepository.getArchivedVehicles()
+        : _vehicleRepository.getActiveVehicles();
   }
 
   Future<void> _openFormPage() async {
@@ -41,14 +50,25 @@ class _VehicleListPageState extends State<VehicleListPage> {
         builder: (context) => VehicleDetailsPage(vehicleId: vehicle.id!),
       ),
     );
-    // The vehicle may have been edited from there.
+    // The vehicle may have been edited, archived or deleted from there.
+    _reload();
+  }
+
+  Future<void> _openArchivedPage() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const VehicleListPage(archived: true),
+      ),
+    );
+    // Some vehicles may have been restored from there.
     _reload();
   }
 
   void _reload() {
     if (!mounted) return;
     setState(() {
-      _vehicles = _vehicleRepository.getAllVehicles();
+      _vehicles = _loadVehicles();
     });
   }
 
@@ -57,7 +77,19 @@ class _VehicleListPageState extends State<VehicleListPage> {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.vehiclesTitle)),
+      appBar: AppBar(
+        title: Text(
+          widget.archived ? l10n.vehiclesArchivedTitle : l10n.vehiclesTitle,
+        ),
+        actions: [
+          if (!widget.archived)
+            IconButton(
+              onPressed: _openArchivedPage,
+              tooltip: l10n.vehiclesArchivedTitle,
+              icon: const Icon(Icons.inventory_2_outlined),
+            ),
+        ],
+      ),
       body: FutureBuilder<List<Vehicle>>(
         future: _vehicles,
         builder: (context, snapshot) {
@@ -69,7 +101,9 @@ class _VehicleListPageState extends State<VehicleListPage> {
           }
           final vehicles = snapshot.data!;
           if (vehicles.isEmpty) {
-            return _message(l10n.vehiclesEmpty);
+            return _message(
+              widget.archived ? l10n.vehiclesArchivedEmpty : l10n.vehiclesEmpty,
+            );
           }
           return ListView.builder(
             // Extra space at the bottom, so the + button never covers a vehicle
@@ -79,11 +113,13 @@ class _VehicleListPageState extends State<VehicleListPage> {
           );
         },
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _openFormPage,
-        tooltip: l10n.vehicleAdd,
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: widget.archived
+          ? null
+          : FloatingActionButton(
+              onPressed: _openFormPage,
+              tooltip: l10n.vehicleAdd,
+              child: const Icon(Icons.add),
+            ),
     );
   }
 

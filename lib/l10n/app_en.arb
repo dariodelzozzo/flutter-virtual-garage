@@ -3,14 +3,32 @@
   "appTitle": "Virtual Garage",
   "save": "Save",
   "edit": "Edit",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "archive": "Archive",
+  "restore": "Restore",
   "fieldRequired": "Required field",
   "clearDate": "Clear date",
 
   "vehiclesTitle": "Your Vehicles",
   "vehiclesEmpty": "No vehicles yet.\nTap + to add the first one.",
   "vehiclesLoadError": "Could not load the vehicles.",
+  "vehiclesArchivedTitle": "Archived Vehicles",
+  "vehiclesArchivedEmpty": "No archived vehicles.",
   "vehicleAdd": "Add vehicle",
   "vehicleLoadError": "Could not load the vehicle.",
+  "vehicleUpdateError": "Something went wrong. The vehicle was not changed.",
+  "vehicleArchivedAt": "Archived on",
+  "vehicleArchived": "Vehicle archived",
+  "vehicleRestored": "Vehicle restored",
+  "vehicleDeleted": "Vehicle deleted",
+  "vehicleDeleteTitle": "Delete {name}?",
+  "@vehicleDeleteTitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "vehicleDeleteMessage": "All its documents will be deleted too. This cannot be undone.\n\nTo keep the history, for example after a sale, archive it instead.",
 
   "vehicleNewTitle": "New Vehicle",
   "vehicleEditTitle": "Edit Vehicle",

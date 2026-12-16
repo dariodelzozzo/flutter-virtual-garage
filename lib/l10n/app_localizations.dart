@@ -117,6 +117,30 @@ abstract class AppLocalizations {
   /// **'Edit'**
   String get edit;
 
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archive;
+
+  /// No description provided for @restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restore;
+
   /// No description provided for @fieldRequired.
   ///
   /// In en, this message translates to:
@@ -147,6 +171,18 @@ abstract class AppLocalizations {
   /// **'Could not load the vehicles.'**
   String get vehiclesLoadError;
 
+  /// No description provided for @vehiclesArchivedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived Vehicles'**
+  String get vehiclesArchivedTitle;
+
+  /// No description provided for @vehiclesArchivedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No archived vehicles.'**
+  String get vehiclesArchivedEmpty;
+
   /// No description provided for @vehicleAdd.
   ///
   /// In en, this message translates to:
@@ -158,6 +194,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load the vehicle.'**
   String get vehicleLoadError;
+
+  /// No description provided for @vehicleUpdateError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. The vehicle was not changed.'**
+  String get vehicleUpdateError;
+
+  /// No description provided for @vehicleArchivedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived on'**
+  String get vehicleArchivedAt;
+
+  /// No description provided for @vehicleArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle archived'**
+  String get vehicleArchived;
+
+  /// No description provided for @vehicleRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle restored'**
+  String get vehicleRestored;
+
+  /// No description provided for @vehicleDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle deleted'**
+  String get vehicleDeleted;
+
+  /// No description provided for @vehicleDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String vehicleDeleteTitle(String name);
+
+  /// No description provided for @vehicleDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'All its documents will be deleted too. This cannot be undone.\n\nTo keep the history, for example after a sale, archive it instead.'**
+  String get vehicleDeleteMessage;
 
   /// No description provided for @vehicleNewTitle.
   ///

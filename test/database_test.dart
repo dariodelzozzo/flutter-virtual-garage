@@ -127,6 +127,18 @@ void main() {
     expect((await vehicles.getVehicleById(id))!.licensePlate, isNull);
   });
 
+  test('archived vehicles are separated from the active ones', () async {
+    await insertVehicle();
+    await vehicles.insertVehicle(
+        Vehicle(name: 'Punto', archivedAt: DateTime(2026, 12, 16)));
+
+    final active = await vehicles.getActiveVehicles();
+    final archived = await vehicles.getArchivedVehicles();
+
+    expect(active.map((v) => v.name), ['Panda']);
+    expect(archived.map((v) => v.name), ['Punto']);
+  });
+
   test('updating a vehicle sets writeDate', () async {
     final vehicle = (await vehicles.getVehicleById(await insertVehicle()))!;
     expect(vehicle.writeDate, isNull);
