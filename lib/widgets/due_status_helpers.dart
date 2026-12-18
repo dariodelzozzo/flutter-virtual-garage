@@ -7,7 +7,15 @@ import 'package:virtual_garage/l10n/app_localizations.dart';
 ///
 /// Always show [dueText] too: color alone is not enough for those who cannot
 /// tell the colors apart.
-(IconData, Color?) dueStyle(BuildContext context, DateTime? dueDate) {
+///
+/// An [archived] document has already been replaced: its due date needs no
+/// attention, even when it has passed.
+(IconData, Color?) dueStyle(
+  BuildContext context,
+  DateTime? dueDate, {
+  bool archived = false,
+}) {
+  if (archived) return (Icons.history, null);
   return switch (dueStatusOf(dueDate)) {
     DueStatus.expired => (Icons.error, Theme.of(context).colorScheme.error),
     DueStatus.expiringSoon => (Icons.warning_amber, Colors.orange.shade900),

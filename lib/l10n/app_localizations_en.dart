@@ -199,6 +199,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentDeleteError => 'Could not delete the document.';
 
   @override
+  String get documentRenew => 'Renew';
+
+  @override
+  String get documentRenewTitle => 'Renew Document';
+
+  @override
+  String get documentRenewed =>
+      'Document renewed. The old one is in the history.';
+
+  @override
+  String get documentArchivedAt => 'Archived on';
+
+  @override
+  String get documentHistory => 'History';
+
+  @override
+  String get documentHistoryEmpty => 'No archived documents.';
+
+  @override
   String get amountInvalid => 'Invalid amount. Example: 450.50';
 
   @override

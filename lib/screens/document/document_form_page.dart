@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:virtual_garage/domain/amount.dart';
+import 'package:virtual_garage/domain/due_status.dart';
 import 'package:virtual_garage/domain/models/document.dart';
 import 'package:virtual_garage/domain/models/document_type.dart';
 import 'package:virtual_garage/domain/repository/document_repository.dart';
@@ -9,15 +10,25 @@ import 'package:virtual_garage/screens/document/document_type_label.dart';
 import 'package:virtual_garage/widgets/date_field.dart';
 import 'package:virtual_garage/widgets/form_helpers.dart';
 
-/// Form to add a document to a vehicle, or to edit the given one.
+/// Form to add a document to a vehicle, to edit the given one or to renew it.
 /// Closes with `true` when the document is saved.
 class DocumentFormPage extends StatefulWidget {
-  const DocumentFormPage({super.key, required this.vehicleId, this.document});
+  const DocumentFormPage({
+    super.key,
+    required this.vehicleId,
+    this.document,
+    this.renewedDocument,
+  }) : assert(document == null || renewedDocument == null,
+            'Edit or renew, not both');
 
   final int vehicleId;
 
   /// The document to edit, or null to add a new one.
   final Document? document;
+
+  /// The document that the new one replaces. When set, the form starts from
+  /// its type and name, and saving archives it.
+  final Document? renewedDocument;
 
   @override
   State<DocumentFormPage> createState() => _DocumentFormPageState();
@@ -52,6 +63,17 @@ class _DocumentFormPageState extends State<DocumentFormPage> {
       _documentTypeId = document.documentTypeId;
       _dueDate = document.dueDate;
       _issueDate = document.issueDate;
+    }
+
+    // When renewing, only type and name stay the same: number, amount and
+    // dates belong to the new document. The due date is proposed one year
+    // after the old one, the user can change it.
+    final renewed = widget.renewedDocument;
+    if (renewed != null) {
+      _nameController.text = renewed.name;
+      _documentTypeId = renewed.documentTypeId;
+      final oldDueDate = renewed.dueDate;
+      _dueDate = oldDueDate == null ? null : oneYearAfter(oldDueDate);
     }
   }
 
@@ -120,8 +142,11 @@ class _DocumentFormPageState extends State<DocumentFormPage> {
       notes: textOrNull(_notesController),
     );
 
+    final renewed = widget.renewedDocument;
     try {
-      if (oldDocument == null) {
+      if (renewed != null) {
+        await DocumentRepository().renewDocument(renewed.id!, document);
+      } else if (oldDocument == null) {
         await DocumentRepository().insertDocument(document);
       } else {
         await DocumentRepository().updateDocument(document);
@@ -154,9 +179,11 @@ class _DocumentFormPageState extends State<DocumentFormPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.document == null
-              ? l10n.documentNewTitle
-              : l10n.documentEditTitle,
+          widget.renewedDocument != null
+              ? l10n.documentRenewTitle
+              : widget.document == null
+                  ? l10n.documentNewTitle
+                  : l10n.documentEditTitle,
         ),
         leading: const CloseButton(),
         actions: [

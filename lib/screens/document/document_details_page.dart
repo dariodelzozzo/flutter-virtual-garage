@@ -57,6 +57,28 @@ class _DocumentDetailsPageState extends State<DocumentDetailsPage> {
     });
   }
 
+  /// Opens the form for the document that replaces [document]. When it is
+  /// saved, [document] is archived: this page goes back to the list, where
+  /// the new document is shown.
+  Future<void> _renew(Document document) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
+    final saved = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => DocumentFormPage(
+          vehicleId: document.vehicleId,
+          renewedDocument: document,
+        ),
+      ),
+    );
+    if (saved != true || !mounted) return;
+
+    Navigator.pop(context);
+    messenger.showSnackBar(SnackBar(content: Text(l10n.documentRenewed)));
+  }
+
   Future<void> _delete(Document document) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -116,6 +138,14 @@ class _DocumentDetailsPageState extends State<DocumentDetailsPage> {
             ],
           ),
           body: _detailsList(document, type),
+          // An archived document has already been replaced.
+          floatingActionButton: document.archivedAt != null
+              ? null
+              : FloatingActionButton.extended(
+                  onPressed: () => _renew(document),
+                  icon: const Icon(Icons.autorenew),
+                  label: Text(l10n.documentRenew),
+                ),
         );
       },
     );
@@ -123,13 +153,23 @@ class _DocumentDetailsPageState extends State<DocumentDetailsPage> {
 
   Widget _detailsList(Document document, DocumentType? type) {
     final l10n = AppLocalizations.of(context);
-    final (dueIcon, dueColor) = dueStyle(context, document.dueDate);
+    final archivedAt = document.archivedAt;
+    final (dueIcon, dueColor) =
+        dueStyle(context, document.dueDate, archived: archivedAt != null);
     final issueDate = document.issueDate;
     final amountCents = document.amountCents;
+    final dateFormat = MaterialLocalizations.of(context);
 
     return ListView(
-      padding: const EdgeInsets.symmetric(vertical: 16),
+      // Extra space at the bottom, so the Renew button never covers a row
+      padding: const EdgeInsets.fromLTRB(0, 16, 0, 88),
       children: [
+        if (archivedAt != null)
+          DetailRow(
+            icon: Icons.archive_outlined,
+            label: l10n.documentArchivedAt,
+            value: dateFormat.formatCompactDate(archivedAt),
+          ),
         DetailRow(
           icon: dueIcon,
           label: l10n.documentDueDate,
@@ -144,9 +184,8 @@ class _DocumentDetailsPageState extends State<DocumentDetailsPage> {
         DetailRow(
           icon: Icons.calendar_today,
           label: l10n.documentIssueDate,
-          value: issueDate == null
-              ? null
-              : MaterialLocalizations.of(context).formatCompactDate(issueDate),
+          value:
+              issueDate == null ? null : dateFormat.formatCompactDate(issueDate),
         ),
         DetailRow(
           icon: Icons.pin,

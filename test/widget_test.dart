@@ -386,4 +386,71 @@ void main() {
     expect(await tester.runAsync(() => DocumentRepository().getAllDocuments()),
         isEmpty);
   });
+
+  testWidgets('a document can be renewed and found in the history',
+      (tester) async {
+    await tester.runAsync(() async {
+      final vehicleId =
+          await VehicleRepository().insertVehicle(Vehicle(name: 'Panda'));
+      await DocumentRepository().insertDocument(Document(
+        vehicleId: vehicleId,
+        documentTypeId: 1,
+        name: 'Insurance',
+        documentNumber: 'POL-1',
+        dueDate: DateTime(2021, 3, 8),
+        amountCents: 45050,
+      ));
+    });
+    await startApp(tester);
+    await waitFor(tester, find.text('Panda'));
+    await tester.tap(find.text('Panda'));
+    await waitFor(tester, find.text('Documents'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Documents'));
+    await waitFor(tester, find.text('Insurance'));
+    await tester.pumpAndSettle();
+    // Nothing archived yet: no history.
+    expect(find.text('History'), findsNothing);
+
+    await tester.tap(find.text('Insurance'));
+    await waitFor(tester, find.text('POL-1'));
+    await tester.pumpAndSettle();
+
+    // The form starts from type and name, with the due date one year later.
+    await tester.tap(find.text('Renew'));
+    await waitFor(tester, find.text('Renew Document'));
+    await tester.pumpAndSettle();
+    // Both the type and the name.
+    expect(find.text('Insurance'), findsNWidgets(2));
+    expect(find.text('3/8/2022'), findsOneWidget);
+    expect(find.text('POL-1'), findsNothing);
+    expect(find.text('450.50'), findsNothing);
+    await tester.enterText(field('Document number'), 'POL-2');
+    await tester.tap(find.text('Save'));
+
+    // Back to the list, with the new document only.
+    await waitFor(tester, find.text('History'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Document renewed'), findsOneWidget);
+    expect(find.text('Expired on 3/8/2022'), findsOneWidget);
+    expect(find.text('Expired on 3/8/2021'), findsNothing);
+
+    // The old document is in the history, and cannot be renewed again.
+    await tester.tap(find.text('History'));
+    await waitFor(tester, find.text('Expired on 3/8/2021'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Insurance'));
+    await waitFor(tester, find.text('POL-1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Archived on'), findsOneWidget);
+    expect(find.text('Renew'), findsNothing);
+
+    final all = (await tester
+        .runAsync(() => DocumentRepository().getAllDocuments()))!;
+    final renewed = all.singleWhere((d) => d.archivedAt == null);
+    expect(renewed.documentNumber, 'POL-2');
+    expect(renewed.dueDate, DateTime(2022, 3, 8));
+    expect(all.singleWhere((d) => d.archivedAt != null).documentNumber,
+        'POL-1');
+  });
 }

@@ -32,6 +32,15 @@ class DatabaseService {
     _database = null;
   }
 
+  /// Runs [action] in a transaction: all its changes are saved together, or,
+  /// if it throws, none of them is (rollback) and the error is rethrown.
+  /// Inside [action] use only `txn`, never the methods of this class: they
+  /// would wait for the transaction to end, which never happens (deadlock).
+  Future<T> transaction<T>(Future<T> Function(Transaction txn) action) async {
+    final db = await database;
+    return await db.transaction(action);
+  }
+
   // Generic method to insert a record
   Future<int> insert(String table, Map<String, dynamic> values) async {
     final db = await database;

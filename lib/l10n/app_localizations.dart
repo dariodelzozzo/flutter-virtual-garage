@@ -465,6 +465,42 @@ abstract class AppLocalizations {
   /// **'Could not delete the document.'**
   String get documentDeleteError;
 
+  /// No description provided for @documentRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get documentRenew;
+
+  /// No description provided for @documentRenewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew Document'**
+  String get documentRenewTitle;
+
+  /// No description provided for @documentRenewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Document renewed. The old one is in the history.'**
+  String get documentRenewed;
+
+  /// No description provided for @documentArchivedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived on'**
+  String get documentArchivedAt;
+
+  /// No description provided for @documentHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get documentHistory;
+
+  /// No description provided for @documentHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No archived documents.'**
+  String get documentHistoryEmpty;
+
   /// No description provided for @amountInvalid.
   ///
   /// In en, this message translates to:

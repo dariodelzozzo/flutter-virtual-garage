@@ -129,6 +129,67 @@ void main() {
     expect(active.map((d) => d.name), ['first', 'second', 'no due date']);
   });
 
+  Document renewalOf(Document old) => Document(
+        vehicleId: old.vehicleId,
+        documentTypeId: old.documentTypeId,
+        name: old.name,
+        dueDate: DateTime(2027, 12, 31),
+      );
+
+  test('renewing a document archives the old one', () async {
+    final vehicleId = await insertVehicle();
+    final oldId = await insertDocument(vehicleId);
+    final old = (await documents.getDocumentById(oldId))!;
+
+    final newId = await documents.renewDocument(oldId, renewalOf(old));
+
+    final archived = (await documents.getDocumentById(oldId))!;
+    expect(archived.archivedAt, isNotNull);
+    expect(archived.writeDate, isNotNull);
+    expect((await documents.getActiveDocuments(vehicleId)).map((d) => d.id),
+        [newId]);
+    expect((await documents.getArchivedDocuments(vehicleId)).map((d) => d.id),
+        [oldId]);
+  });
+
+  test('a failed renewal changes nothing', () async {
+    final vehicleId = await insertVehicle();
+    final oldId = await insertDocument(vehicleId);
+    final old = (await documents.getDocumentById(oldId))!;
+    await documents.renewDocument(oldId, renewalOf(old));
+
+    // The old document is already archived: the second renewal fails after
+    // inserting the new document, so the transaction must undo the insert.
+    await expectLater(
+        documents.renewDocument(oldId, renewalOf(old)), throwsException);
+    expect(await documents.getActiveDocuments(vehicleId), hasLength(1));
+    expect(await documents.getAllDocuments(), hasLength(2));
+
+    // Same for a document that does not exist.
+    await expectLater(
+        documents.renewDocument(999, renewalOf(old)), throwsException);
+    expect(await documents.getAllDocuments(), hasLength(2));
+  });
+
+  test('archived documents are sorted from the most recent', () async {
+    final vehicleId = await insertVehicle();
+    final typeId = (await documentTypes.getAllDocumentTypes()).first.id!;
+    Future<void> insert(String name, DateTime? dueDate) =>
+        documents.insertDocument(Document(
+          vehicleId: vehicleId,
+          documentTypeId: typeId,
+          name: name,
+          dueDate: dueDate,
+          archivedAt: DateTime(2026),
+        ));
+    await insert('2024', DateTime(2024, 5, 1));
+    await insert('no due date', null);
+    await insert('2025', DateTime(2025, 5, 1));
+
+    final archived = await documents.getArchivedDocuments(vehicleId);
+    expect(archived.map((d) => d.name), ['2025', '2024', 'no due date']);
+  });
+
   test('a vehicle is read back as it was saved', () async {
     final archivedAt = DateTime(2026, 12, 15, 10, 30);
     final id = await vehicles.insertVehicle(Vehicle(

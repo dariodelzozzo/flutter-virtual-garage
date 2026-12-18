@@ -66,6 +66,12 @@
   "documentDeleteMessage": "L'operazione non si può annullare.",
   "documentDeleted": "Documento eliminato",
   "documentDeleteError": "Impossibile eliminare il documento.",
+  "documentRenew": "Rinnova",
+  "documentRenewTitle": "Rinnova documento",
+  "documentRenewed": "Documento rinnovato. Il vecchio è nello storico.",
+  "documentArchivedAt": "Archiviato il",
+  "documentHistory": "Storico",
+  "documentHistoryEmpty": "Nessun documento archiviato.",
   "amountInvalid": "Importo non valido. Esempio: 450,50",
 
   "dueNone": "Senza scadenza",

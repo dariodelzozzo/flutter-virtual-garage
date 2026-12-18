@@ -17,4 +17,4 @@ Commits: 3.1 `b5450a2` · 3.2 `cafd89a`
 - Tests: `domain_test.dart` (due status, amounts), widget tests for documents.
 
 ## Left open
-- Renewal (planned as Phase 3.3): `documents.archivedAt` is ready but unused.
+- Renewal: done in [Phase 3.3](phase-3.3.md).

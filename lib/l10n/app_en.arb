@@ -71,6 +71,12 @@
   "documentDeleteMessage": "This cannot be undone.",
   "documentDeleted": "Document deleted",
   "documentDeleteError": "Could not delete the document.",
+  "documentRenew": "Renew",
+  "documentRenewTitle": "Renew Document",
+  "documentRenewed": "Document renewed. The old one is in the history.",
+  "documentArchivedAt": "Archived on",
+  "documentHistory": "History",
+  "documentHistoryEmpty": "No archived documents.",
   "amountInvalid": "Invalid amount. Example: 450.50",
 
   "dueNone": "No due date",

@@ -200,6 +200,25 @@ class AppLocalizationsIt extends AppLocalizations {
   String get documentDeleteError => 'Impossibile eliminare il documento.';
 
   @override
+  String get documentRenew => 'Rinnova';
+
+  @override
+  String get documentRenewTitle => 'Rinnova documento';
+
+  @override
+  String get documentRenewed =>
+      'Documento rinnovato. Il vecchio è nello storico.';
+
+  @override
+  String get documentArchivedAt => 'Archiviato il';
+
+  @override
+  String get documentHistory => 'Storico';
+
+  @override
+  String get documentHistoryEmpty => 'Nessun documento archiviato.';
+
+  @override
   String get amountInvalid => 'Importo non valido. Esempio: 450,50';
 
   @override

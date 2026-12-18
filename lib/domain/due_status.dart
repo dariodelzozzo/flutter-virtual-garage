@@ -23,3 +23,13 @@ DueStatus dueStatusOf(DateTime? dueDate, {DateTime? today}) {
   if (days <= expiringSoonDays) return DueStatus.expiringSoon;
   return DueStatus.valid;
 }
+
+/// The same day one year after [date], proposed as the due date of a renewal.
+/// February 29 becomes February 28 when the next year is not a leap year
+/// (DateTime would move it to March 1).
+DateTime oneYearAfter(DateTime date) {
+  final next = DateTime(date.year + 1, date.month, date.day);
+  if (next.month == date.month) return next;
+  // Day 0 of a month is the last day of the month before.
+  return DateTime(date.year + 1, date.month + 1, 0);
+}

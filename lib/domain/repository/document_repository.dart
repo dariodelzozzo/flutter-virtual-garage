@@ -25,6 +25,42 @@ class DocumentRepository {
     return results.map((map) => Document.fromMap(map)).toList();
   }
 
+  /// The archived documents of a vehicle, for example the old insurances.
+  /// The most recent come first.
+  Future<List<Document>> getArchivedDocuments(int vehicleId) async {
+    final results = await _databaseService.getAll(
+      Document.tableName,
+      where: 'vehicleId = ? AND archivedAt IS NOT NULL',
+      whereArgs: [vehicleId],
+      orderBy: 'dueDate IS NULL, dueDate DESC, archivedAt DESC',
+    );
+    return results.map((map) => Document.fromMap(map)).toList();
+  }
+
+  /// Saves [newDocument] and archives the document [oldDocumentId] that it
+  /// replaces. Both or neither: if one step fails, nothing is changed.
+  /// Fails if the old document does not exist or is already archived, so the
+  /// same document cannot be renewed twice. Returns the id of the new one.
+  Future<int> renewDocument(int oldDocumentId, Document newDocument) {
+    return _databaseService.transaction((txn) async {
+      final newId = await txn.insert(Document.tableName, newDocument.toMap());
+
+      final now = DateTime.now().toIso8601String();
+      final archived = await txn.update(
+        Document.tableName,
+        {'archivedAt': now, 'writeDate': now},
+        where: 'id = ? AND archivedAt IS NULL',
+        whereArgs: [oldDocumentId],
+      );
+      // Throwing here undoes the insert above too.
+      if (archived != 1) {
+        throw Exception(
+            'Document $oldDocumentId does not exist or is already archived');
+      }
+      return newId;
+    });
+  }
+
   Future<Document?> getDocumentById(int id) async {
     final result = await _databaseService.getById(Document.tableName, id);
     return result != null ? Document.fromMap(result) : null;

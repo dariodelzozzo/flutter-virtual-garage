@@ -21,6 +21,13 @@ void main() {
     expect(daysUntil(DateTime(2027, 11, 1), today: DateTime(2027, 10, 30)), 2);
   });
 
+  test('a renewal is proposed one year later', () {
+    expect(oneYearAfter(DateTime(2026, 12, 31)), DateTime(2027, 12, 31));
+    expect(oneYearAfter(DateTime(2027, 2, 28)), DateTime(2028, 2, 28));
+    // There is no February 29 in 2029: the last day of February is used.
+    expect(oneYearAfter(DateTime(2028, 2, 29)), DateTime(2029, 2, 28));
+  });
+
   test('an amount is converted to cents', () {
     expect(parseAmountCents('450'), 45000);
     expect(parseAmountCents(' 450,5 '), 45050);
