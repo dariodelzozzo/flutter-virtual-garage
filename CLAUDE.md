@@ -48,6 +48,13 @@ Keep these files short: they exist to save tokens.
 - Texts: `lib/l10n/app_en.arb` (template) + `app_it.arb`, then `flutter gen-l10n`
   (also runs on `flutter pub get` / build).
 
+## Trying the app
+- The user's emulator (Pixel 3a) holds their own test data: never uninstall the
+  app or change its data there without asking.
+- To try changes use a separate emulator started read-only (e.g.
+  `emulator -avd Pixel_Fold_API_35 -port 5580 -no-window -read-only`): nothing
+  is kept when it stops. Stop it when done.
+
 ## Commands
 - `flutter test` — DB tests use `sqflite_common_ffi` with a temp DB path.
 - `flutter analyze`

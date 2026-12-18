@@ -1,6 +1,6 @@
 # Phase 3.3 — Document renewal and history
 
-Commit: to be filled in (the user commits) · Date: 2026-12-18
+Commit: `731421d` · Date: 2026-12-18
 
 ## Goal
 Renew a document (archive the old one, start the new one from it) and show
